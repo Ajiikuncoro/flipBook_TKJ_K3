@@ -29,5 +29,5 @@ Aplikasi buku digital interaktif berbasis web dengan animasi flip 3D yang telah 
 19. **Halaman 19:** Penerapan di Rumah & Perkantoran
 20. **Halaman 20:** Studi Kasus Pemilihan Media di Laboratorium
 21. **Halaman 21:** Rangkuman Materi Pembelajaran
-22. **Halaman 22:** Evaluasi Pembelajaran Interaktif (Wayground)
+22. **Halaman 22:** Evaluasi Pembelajaran Interaktif (Wayground).
 
