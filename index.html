@@ -4,18 +4,165 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NETBOOK - Media dan Jaringan Telekomunikasi</title>
-    <link rel="stylesheet" href="style.css?v=2.6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=6.0">
 </head>
 <body>
-    <div class="app">
 
-        <!-- HEADER -->
+    <!-- ===================================================== -->
+    <!-- LATAR PERPUSTAKAAN KUNO & PARTIKEL DEBU               -->
+    <!-- ===================================================== -->
+    <div class="library-scene-bg" aria-hidden="true">
+        <div class="library-bg-image"></div>
+        <div class="library-vignette"></div>
+        <div class="candle-glow candle-glow-left"></div>
+        <div class="candle-glow candle-glow-right"></div>
+        <div class="window-sunbeam"></div>
+        <canvas id="dustParticlesCanvas"></canvas>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- HALAMAN INTRO: PEMBUKAAN BUKU KUNO (GRIMOIRE)         -->
+    <!-- ===================================================== -->
+    <div class="intro-overlay" id="introOverlay" style="display:none;" aria-label="Intro Pembukaan Buku">
+        <button type="button" class="wood-btn skip-intro-btn" id="skipIntroBtn" title="Langsung menuju isi buku">
+            Lewati Intro <span>»</span>
+        </button>
+
+        <div class="intro-stage" id="introStage">
+            <div class="intro-header-caption">
+                <span class="intro-eyebrow">ARSIP PERPUSTAKAAN KUNO • EDISI ENSIKLOPEDIA</span>
+            </div>
+
+            <!-- CAHAYA HANGAT YANG KELUAR SAAT BUKU TERBUKA -->
+            <div class="intro-light-bloom" id="introLightBloom"></div>
+
+            <!-- BUKU FISIK TERTUTUP 3D -->
+            <div class="intro-book-perspective">
+                <div class="intro-book" id="introBook">
+                    <!-- Tumpukan halaman di balik cover -->
+                    <div class="intro-book-backboard"></div>
+                    <div class="intro-book-page-stack"></div>
+
+                    <!-- Halaman pertama yang muncul perlahan saat cover dibuka -->
+                    <div class="intro-book-underpage" id="introBookUnderPage">
+                        <div class="underpage-inner">
+                            <div class="underpage-ornament">❖</div>
+                            <span class="underpage-kicker">NETBOOK / 01</span>
+                            <h3>MEDIA DAN JARINGAN<br>TELEKOMUNIKASI</h3>
+                            <div class="underpage-divider"></div>
+                            <p>Media Pembelajaran Interaktif<br>Dasar-Dasar Teknik Jaringan Komputer</p>
+                        </div>
+                    </div>
+
+                    <!-- Pita pembatas menjuntai dari bawah buku -->
+                    <div class="intro-hanging-ribbon">
+                        <div class="intro-ribbon-tail"></div>
+                    </div>
+
+                    <!-- COVER DEPAN KULIT COKELAT TUA (TERBUKA KE KIRI 3D) -->
+                    <div class="intro-book-cover" id="introBookCover">
+                        <div class="cover-leather-grain"></div>
+                        <div class="cover-spine-ridges">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+
+                        <!-- Ornamen sudut logam bronze -->
+                        <svg class="brass-corner corner-tl" viewBox="0 0 60 60" fill="none">
+                            <path d="M2 2 H48 L36 14 H14 V36 L2 48 Z" fill="url(#bronzeGrad)" stroke="#211A16" stroke-width="1.5"/>
+                            <circle cx="11" cy="11" r="2.5" fill="#30251F"/>
+                            <path d="M18 6 H38 M6 18 V38" stroke="#A58A60" stroke-width="1" opacity="0.6"/>
+                        </svg>
+                        <svg class="brass-corner corner-tr" viewBox="0 0 60 60" fill="none">
+                            <path d="M58 2 H12 L24 14 H46 V36 L58 48 Z" fill="url(#bronzeGrad)" stroke="#211A16" stroke-width="1.5"/>
+                            <circle cx="49" cy="11" r="2.5" fill="#30251F"/>
+                        </svg>
+                        <svg class="brass-corner corner-bl" viewBox="0 0 60 60" fill="none">
+                            <path d="M2 58 H48 L36 46 H14 V24 L2 12 Z" fill="url(#bronzeGrad)" stroke="#211A16" stroke-width="1.5"/>
+                            <circle cx="11" cy="49" r="2.5" fill="#30251F"/>
+                        </svg>
+                        <svg class="brass-corner corner-br" viewBox="0 0 60 60" fill="none">
+                            <path d="M58 58 H12 L24 46 H46 V24 L58 12 Z" fill="url(#bronzeGrad)" stroke="#211A16" stroke-width="1.5"/>
+                            <circle cx="49" cy="49" r="2.5" fill="#30251F"/>
+                        </svg>
+
+                        <!-- Frame ukiran klasik pada cover -->
+                        <div class="cover-engraved-frame">
+                            <div class="cover-inner-border">
+                                <!-- Kompas Kuno Bronze di Tengah -->
+                                <div class="cover-compass-medallion">
+                                    <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#A58A60"/>
+                                                <stop offset="50%" stop-color="#806344"/>
+                                                <stop offset="100%" stop-color="#533D29"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <circle cx="70" cy="70" r="60" fill="none" stroke="url(#bronzeGrad)" stroke-width="2.2"/>
+                                        <circle cx="70" cy="70" r="53" fill="none" stroke="#806344" stroke-width="1" stroke-dasharray="3 3"/>
+                                        <circle cx="70" cy="70" r="38" fill="#211A16" fill-opacity="0.65" stroke="url(#bronzeGrad)" stroke-width="1.5"/>
+                                        <!-- Jarum kompas 8 arah -->
+                                        <polygon points="70,12 78,62 70,70 62,62" fill="#A58A60"/>
+                                        <polygon points="70,128 78,78 70,70 62,78" fill="#72533B"/>
+                                        <polygon points="12,70 62,62 70,70 62,78" fill="#806344"/>
+                                        <polygon points="128,70 78,62 70,70 78,78" fill="#806344"/>
+                                        <polygon points="29,29 66,58 70,70 58,66" fill="#72533B"/>
+                                        <polygon points="111,29 82,66 70,70 74,58" fill="#72533B"/>
+                                        <polygon points="29,111 58,74 70,70 66,82" fill="#5B422E"/>
+                                        <polygon points="111,111 74,82 70,70 82,74" fill="#5B422E"/>
+                                        <circle cx="70" cy="70" r="9" fill="#30251F" stroke="#A58A60" stroke-width="2"/>
+                                        <circle cx="70" cy="70" r="3.5" fill="#A58A60"/>
+                                    </svg>
+                                </div>
+
+                                <div class="cover-embossed-title">NETBOOK</div>
+                                <div class="cover-embossed-sub">MEDIA &amp; JARINGAN TELEKOMUNIKASI</div>
+                            </div>
+                        </div>
+
+                        <!-- Pengait Kulit & Gesper Logam Bronze -->
+                        <div class="cover-leather-clasp" id="introBookClasp">
+                            <div class="clasp-buckle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="intro-actions-area">
+                <button type="button" class="wood-btn btn-open-grimoire" id="openBookIntroBtn">
+                    <span class="open-btn-icon">📖</span>
+                    <span>BUKA BUKU</span>
+                </button>
+                <p class="intro-subhint">Sentuh kitab kuno untuk membuka catatan Media &amp; Jaringan Telekomunikasi</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- APLIKASI FLIPBOOK UTAMA                               -->
+    <!-- ===================================================== -->
+    <div class="app" id="mainApp">
+
+        <!-- HEADER KAYU & BRONZE -->
         <header class="topbar">
             <div class="brand">
-                <div class="brand-icon">N</div>
-                <div>
+                <div class="brand-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="27" stroke="#A58A60" stroke-width="2" fill="#211A16"/>
+                        <circle cx="32" cy="32" r="21" stroke="#806344" stroke-width="1" stroke-dasharray="2 2"/>
+                        <polygon points="32,7 36,28 32,32 28,28" fill="#A58A60"/>
+                        <polygon points="32,57 36,36 32,32 28,36" fill="#72533B"/>
+                        <polygon points="7,32 28,28 32,32 28,36" fill="#806344"/>
+                        <polygon points="57,32 36,28 32,32 36,36" fill="#806344"/>
+                        <circle cx="32" cy="32" r="4" fill="#30251F" stroke="#A58A60" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
                     <strong>NET<span>BOOK</span></strong>
-                    <small>INTERACTIVE LEARNING MEDIA</small>
+                    <small>ENSIKLOPEDIA JARINGAN • EDISI KUNO</small>
                 </div>
             </div>
 
@@ -25,13 +172,21 @@
             </div>
 
             <div class="header-controls">
-                <button class="teacher-panel-trigger" id="openTeacherPanelBtn" type="button" onclick="handleTeacherBtnClick(event)" title="Akses Khusus Guru & Admin">
+                <button class="wood-btn wood-icon-btn" id="replayIntroBtn" type="button" title="Putar ulang animasi intro buku">
+                    ↺ <span>Intro</span>
+                </button>
+
+                <button class="teacher-panel-trigger wood-btn" id="openTeacherPanelBtn" type="button" onclick="handleTeacherBtnClick(event)" title="Pengaturan Buku">
                     <span class="btn-icon" id="panelLockIcon">🔒</span>
-                    <span class="btn-text" id="panelBtnText">Panel Guru</span>
+                    <span class="btn-text" id="panelBtnText">Pengaturan</span>
                     <span class="teacher-active-dot" id="teacherActiveDot" style="display:none;" title="Sesi Guru Aktif"></span>
                 </button>
 
-                <button class="icon-button" id="fullscreenBtn"
+                <button class="sound-toggle-btn wood-btn wood-square-btn" id="soundToggleBtn" type="button" title="Suara Membalik Lembaran Kertas (Aktif)">
+                    <span id="soundIcon">🔊</span>
+                </button>
+
+                <button class="icon-button wood-btn wood-square-btn" id="fullscreenBtn"
                         type="button" title="Layar penuh">⛶</button>
             </div>
         </header>
@@ -39,37 +194,102 @@
         <!-- MAIN -->
         <main class="main-content">
             <section class="intro">
-                <div class="eyebrow">DIGITAL LEARNING EXPERIENCE</div>
+                <div class="eyebrow">ARSIP PEMBELAJARAN INTERAKTIF</div>
                 <h1>MEDIA DAN <span>JARINGAN</span> TELEKOMUNIKASI</h1>
                 <p>Pelajari berbagai media transmisi dalam jaringan komputer.</p>
             </section>
 
             <section class="book-area">
+                <!-- TOOLBAR PELAT KAYU & BRONZE: STABILO & PEMBATAS BUKU -->
+                <div class="reading-toolbar" id="readingToolbar">
+                    <div class="toolbar-group">
+                        <button type="button" class="tool-chip" id="stabiloToggleBtn" title="Aktifkan / nonaktifkan stabilo penanda teks">
+                            <span class="chip-icon">🖍️</span>
+                            <span class="chip-label">Stabilo</span>
+                            <span class="chip-status-dot" id="stabiloStatusDot"></span>
+                        </button>
+                        <div class="color-picker-palette" id="stabiloPalette">
+                            <button type="button" class="palette-swatch active" data-color="yellow" title="Kuning Hangat" style="--swatch-color: #e6c649;"></button>
+                            <button type="button" class="palette-swatch" data-color="green" title="Hijau Sage" style="--swatch-color: #5ca978;"></button>
+                            <button type="button" class="palette-swatch" data-color="blue" title="Biru Arsip" style="--swatch-color: #4f9da6;"></button>
+                            <button type="button" class="palette-swatch" data-color="pink" title="Merah Mawar Kuno" style="--swatch-color: #c86472;"></button>
+                        </div>
+                        <button type="button" class="tool-chip-sub" id="clearPageHighlightsBtn" title="Hapus semua stabilo di halaman yang sedang dibuka">
+                            🧹 Hapus Stabilo
+                        </button>
+                    </div>
+
+                    <div class="toolbar-divider"></div>
+
+                    <div class="toolbar-group">
+                        <button type="button" class="tool-chip ribbon-chip" id="bookmarkActionBtn" title="Tandai halaman ini dengan pita pembatas buku">
+                            <span class="chip-icon">🔖</span>
+                            <span id="bookmarkActionLabel">Tandai Halaman Ini</span>
+                        </button>
+                        <button type="button" class="tool-chip jump-chip" id="jumpBookmarkBtn" style="display:none;" title="Lompat langsung ke halaman pembatas buku">
+                            <span class="chip-icon">📖</span>
+                            <span id="jumpBookmarkLabel">Buka Pembatas (Hal. 1)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PANGGUNG BUKU FISIK DI ATAS MEJA KAYU -->
                 <div class="book-scene">
+                    <div class="book-desk-shadow"></div>
+
                     <div class="book" id="book">
+                        <!-- BINGKAI KULIT KERAS & PENGAIT BUKU -->
+                        <div class="book-clasp-left" aria-hidden="true"></div>
+                        <div class="book-clasp-right" aria-hidden="true"></div>
+                        <div class="book-edge-stack book-edge-left" id="bookEdgeLeft" aria-hidden="true"></div>
+                        <div class="book-edge-stack book-edge-right" id="bookEdgeRight" aria-hidden="true"></div>
+
+                        <!-- PITA PEMBATAS BUKU SUTRA MERAH TUA -->
+                        <div class="ribbon-bookmark" id="ribbonBookmark" title="Pita Pembatas Buku (Klik untuk menandai / menuju halaman)">
+                            <div class="ribbon-cloth">
+                                <div class="ribbon-stitch"></div>
+                                <div class="ribbon-tail"></div>
+                                <div class="ribbon-charm">★</div>
+                            </div>
+                            <div class="ribbon-badge" id="ribbonBadge">Tandai Halaman</div>
+                        </div>
 
                         <!-- HALAMAN KIRI -->
-                        <div class="book-page left-page">
+                        <div class="book-page left-page" id="leftPageBox">
+                            <div class="page-parchment-overlay" aria-hidden="true"></div>
                             <div class="page-inner" id="leftContent"></div>
+                            <!-- SUDUT LIPATAN INTERAKTIF -->
+                            <div class="corner-curl-hotspot corner-left" id="cornerCurlLeft" title="Klik atau geser untuk halaman sebelumnya">
+                                <div class="curl-flap"></div>
+                            </div>
                         </div>
+
+                        <!-- GARIS LIPATAN TENGAH BUKU -->
+                        <div class="book-center-gutter" aria-hidden="true"></div>
 
                         <!-- HALAMAN KANAN -->
-                        <div class="book-page right-page">
+                        <div class="book-page right-page" id="rightPageBox">
+                            <div class="page-parchment-overlay" aria-hidden="true"></div>
                             <div class="page-inner" id="rightContent"></div>
+                            <!-- SUDUT LIPATAN INTERAKTIF -->
+                            <div class="corner-curl-hotspot corner-right" id="cornerCurlRight" title="Klik atau geser untuk halaman berikutnya">
+                                <div class="curl-flap"></div>
+                            </div>
                         </div>
 
-                        <!-- LEMBAR ANIMASI FLIP -->
+                        <!-- LEMBAR ANIMASI FLIP 3D MELENGKUNG -->
                         <div class="flip-sheet" id="flipSheet">
                             <div class="flip-face flip-front" id="flipFront"></div>
                             <div class="flip-face flip-back" id="flipBack"></div>
+                            <div class="flip-curl-shadow"></div>
                         </div>
 
                     </div>
                 </div>
 
-                <!-- NAVIGASI -->
+                <!-- NAVIGASI KAYU & BRONZE -->
                 <div class="navigation">
-                    <button class="nav-button" id="prevBtn" type="button">
+                    <button class="nav-button wood-btn" id="prevBtn" type="button">
                         <span>‹</span>
                         <small>SEBELUMNYA</small>
                     </button>
@@ -86,7 +306,7 @@
                         <small id="pageLabel">SAMPUL</small>
                     </div>
 
-                    <button class="nav-button next-button" id="nextBtn"
+                    <button class="nav-button next-button wood-btn" id="nextBtn"
                             type="button">
                         <small>BERIKUTNYA</small>
                         <span>›</span>
@@ -94,13 +314,12 @@
                 </div>
 
                 <div class="bottom-tools">
-                    <button class="tool-button" id="coverBtn" type="button">
+                    <button class="tool-button wood-btn" id="coverBtn" type="button">
                         ↶ Kembali ke Sampul
                     </button>
 
                     <div class="keyboard-hint">
-                        Gunakan tombol <kbd>←</kbd> dan <kbd>→</kbd>
-                        untuk berpindah halaman
+                        Gunakan tombol <kbd>←</kbd> <kbd>→</kbd>, klik sudut, atau geser tepi kertas untuk membalik
                     </div>
                 </div>
             </section>
@@ -108,7 +327,7 @@
 
         <!-- FOOTER -->
         <footer class="footer">
-            <span>NETBOOK • MEDIA PEMBELAJARAN</span>
+            <span>NETBOOK • ARSIP PEMBELAJARAN KUNO</span>
             <span>KELOMPOK 3 • 2026</span>
         </footer>
 
@@ -118,14 +337,14 @@
     <!-- MODAL 1: LOGIN GURU / ADMIN                           -->
     <!-- ===================================================== -->
     <div class="modal-overlay" id="teacherAuthModal" style="display:none;">
-        <div class="auth-card">
+        <div class="auth-card vintage-modal-card">
             <div class="auth-header">
                 <div class="auth-icon-badge">🔐</div>
-                <h2>Akses Panel Guru</h2>
-                <p>Masukkan PIN untuk menambah materi baru atau mengelola halaman buku.</p>
+                <h2>Akses Pengaturan</h2>
+                <p>Masukkan PIN untuk menambah materi baru atau mengelola halaman kitab.</p>
             </div>
 
-            <form id="teacherLoginForm" onsubmit="verifyLogin(); return false;">
+            <form id="teacherLoginForm" onsubmit="return false;">
                 <div class="form-group">
                     <label for="teacherPinInput">PIN / Kata Sandi Guru</label>
                     <div class="password-input-wrapper">
@@ -141,26 +360,26 @@
 
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" id="closeAuthModalBtn" onclick="closeAuth()">Batal</button>
-                    <button type="submit" class="btn-primary" id="submitLoginBtn" onclick="verifyLogin()">Masuk ke Panel</button>
+                    <button type="submit" class="btn-primary" id="submitLoginBtn">Masuk ke Pengaturan</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- ===================================================== -->
-    <!-- MODAL 2: PANEL PENGELOLAAN GURU & ADMIN (SEDERHANA)   -->
+    <!-- MODAL 2: PANEL PENGELOLAAN GURU & ADMIN               -->
     <!-- ===================================================== -->
     <div class="modal-overlay" id="teacherPanelModal" style="display:none;">
-        <div class="panel-dialog">
+        <div class="panel-dialog vintage-modal-card">
 
             <!-- PANEL HEADER -->
             <div class="panel-header">
                 <div class="panel-title-area">
                     <div class="panel-badge">
                         <span class="badge-icon">🎓</span>
-                        <span>PANEL GURU & ADMIN</span>
+                        <span>PENGATURAN BUKU</span>
                     </div>
-                    <h2>Kelola Materi & Halaman</h2>
+                    <h2>Kelola Materi &amp; Halaman</h2>
                 </div>
                 <div class="panel-header-buttons">
                     <button type="button" class="btn-outline-danger" id="logoutTeacherBtn" title="Keluar dari sesi guru">
@@ -210,7 +429,7 @@
                                     <div class="type-card-inner">
                                         <span class="type-icon">📝</span>
                                         <strong>Tulisan Saja</strong>
-                                        <small>Teks & poin penjelasan</small>
+                                        <small>Teks &amp; poin penjelasan</small>
                                     </div>
                                 </label>
 
@@ -229,6 +448,15 @@
                                         <span class="type-icon">🎬</span>
                                         <strong>Video + Teks</strong>
                                         <small>YouTube atau file MP4</small>
+                                    </div>
+                                </label>
+
+                                <label class="type-card">
+                                    <input type="radio" name="materialType" value="attachment">
+                                    <div class="type-card-inner">
+                                        <span class="type-icon">📎</span>
+                                        <strong>Bahan Ajar / File</strong>
+                                        <small>PDF, Drive, Modul, LKPD</small>
                                     </div>
                                 </label>
 
@@ -334,6 +562,41 @@
                             </div>
                         </div>
 
+                        <!-- SECTION MEDIA: BAHAN AJAR / FILE PENDUKUNG (KONDISIONAL) -->
+                        <div class="media-input-box" id="attachmentInputSection" style="display:none;">
+                            <div class="media-box-title">
+                                <span>📎 Bahan Ajar &amp; File Pendukung</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="attachmentTitle">Nama Bahan Ajar / Keterangan File <span class="req">*</span></label>
+                                <input type="text" id="attachmentTitle" class="form-control" placeholder="Contoh: Modul Praktikum Pengkabelan &amp; Standar TIA/EIA 568">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="attachmentUrl">Link / URL File (Google Drive / PDF / Website) <span class="req">*</span></label>
+                                <input type="url" id="attachmentUrl" class="form-control" placeholder="Contoh: https://drive.google.com/file/d/... atau https://...">
+                                <span class="field-hint">Siswa dapat langsung mengklik tombol unduh / buka materi ini di buku.</span>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="attachmentTypeSelect">Format / Ikon Bahan Ajar</label>
+                                    <select id="attachmentTypeSelect" class="form-control">
+                                        <option value="pdf">📄 Dokumen PDF (Modul/E-Book)</option>
+                                        <option value="drive">📁 Google Drive</option>
+                                        <option value="slide">📊 Presentasi Slide (PPT)</option>
+                                        <option value="doc">📝 Lembar Kerja Siswa (LKPD)</option>
+                                        <option value="link">🌐 Tautan Materi / Web Referensi</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="attachmentBtnLabel">Label Tombol</label>
+                                    <input type="text" id="attachmentBtnLabel" class="form-control" placeholder="Buka / Unduh Bahan Ajar →" value="Buka / Unduh Bahan Ajar →">
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- POIN-POIN CHECKLIST -->
                         <div class="form-group">
                             <label class="form-label" for="pageBullets">Poin-Poin Penting (Opsional)</label>
@@ -423,9 +686,19 @@
         </div>
     </div>
 
+    <!-- FLOATING POPOVER STABILO ON TEXT SELECTION -->
+    <div class="stabilo-popover" id="stabiloPopover" style="display:none;">
+        <span class="popover-title">🖍️ Stabilo:</span>
+        <button type="button" class="hl-pop-btn hl-yellow" data-color="yellow" title="Kuning Hangat" style="background:#e6c649;"></button>
+        <button type="button" class="hl-pop-btn hl-green" data-color="green" title="Hijau Sage" style="background:#5ca978;"></button>
+        <button type="button" class="hl-pop-btn hl-blue" data-color="blue" title="Biru Arsip" style="background:#4f9da6;"></button>
+        <button type="button" class="hl-pop-btn hl-pink" data-color="pink" title="Merah Mawar Kuno" style="background:#c86472;"></button>
+        <button type="button" class="hl-pop-btn hl-remove" id="popoverRemoveBtn" title="Tutup">✕</button>
+    </div>
+
     <!-- TOAST NOTIFIKASI -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <script src="script.js?v=2.6"></script>
+    <script src="script.js?v=4.0"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // =====================================================
 // NETBOOK - MEDIA DAN JARINGAN TELEKOMUNIKASI
 // KELOMPOK 3 - 2026 (WITH INTEGRATED TEACHER PANEL)
-// SINKRONISASI 22 HALAMAN KURIKULUM + PANEL GURU DINAMIS
+// SINKRONISASI 22 HALAMAN KURIKULUM + PENGATURAN BUKU DINAMIS
 // =====================================================
 
 // LINK EVALUASI WAYGROUND RESMI
@@ -157,8 +157,13 @@ function showToast(message, type = "success") {
     const container = document.getElementById("toastContainer");
     if (!container) return;
 
+    // Hindari duplikasi toast dengan pesan identik secara bersamaan
+    const existing = [...container.querySelectorAll(".toast")].find(el => el.dataset.msg === message);
+    if (existing) return;
+
     const toast = document.createElement("div");
     toast.className = `toast toast-${type}`;
+    toast.dataset.msg = message;
     const icon = type === "success" ? "✅" : (type === "error" ? "❌" : "ℹ️");
     toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
 
@@ -167,17 +172,58 @@ function showToast(message, type = "success") {
     setTimeout(() => {
         toast.classList.add("fade-out");
         setTimeout(() => toast.remove(), 300);
-    }, 3200);
+    }, 2400);
 }
 
 // =====================================================
 // 22 HALAMAN KURIKULUM RESMI (DARI REPO LIVE)
 // =====================================================
 
+function pageCornerOrnaments() {
+    const cornerSvg = `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 H24 C17 2 12 7 12 14 C12 9 8 12 2 24 Z" stroke="#72533B" stroke-width="1.2" fill="none"/><circle cx="7" cy="7" r="1.5" fill="#72533B"/></svg>`;
+    return `
+        <div class="page-ornament-corner tl" aria-hidden="true">${cornerSvg}</div>
+        <div class="page-ornament-corner tr" aria-hidden="true">${cornerSvg}</div>
+        <div class="page-ornament-corner bl" aria-hidden="true">${cornerSvg}</div>
+        <div class="page-ornament-corner br" aria-hidden="true">${cornerSvg}</div>
+    `;
+}
+
+function getVintageIconSvg(symbol) {
+    const icons = {
+        "💻": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M8 16l-1 4M16 16l1 4"/></svg>`,
+        "🖥️": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
+        "〰️": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-1"/><path d="M2 16c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-1" opacity="0.5"/></svg>`,
+        "📤": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+        "🔗": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+        "🔄": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
+        "🌐": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M5 7h14M5 17h14"/></svg>`,
+        "🔌": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
+        "📶": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>`,
+        "🔀": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
+        "🛡️": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+        "💡": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>`,
+        "✨": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,
+        "📡": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>`,
+        "🔵": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>`,
+        "⭕": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"/></svg>`,
+        "🔒": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+        "✓": `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+        "!": `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+        "📱": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>`,
+        "📻": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M4.9 10.1a10 10 0 0 1 14.2 0"/><path d="M8.5 13.7a5 5 0 0 1 7 0"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+        "🔴": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg>`,
+        "🛰️": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="M16 8l3-3"/><path d="M9 21a6 6 0 0 0-6-6"/></svg>`,
+        "📚": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        "🏫": `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-4 7 4v12"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/></svg>`
+    };
+    return icons[symbol] || symbol;
+}
+
 function pageFooter(number) {
     return `
         <div class="page-number">
-            <span>NETBOOK • MEDIA JARINGAN</span>
+            <span>NETBOOK • ARSIP JARINGAN</span>
             <b>${number}</b>
         </div>
     `;
@@ -185,6 +231,7 @@ function pageFooter(number) {
 
 function normalPage(number, title, kicker, content) {
     return `
+        ${pageCornerOrnaments()}
         <div class="page-kicker">${kicker}</div>
         <h2 class="page-title">${title}</h2>
         ${content}
@@ -217,7 +264,7 @@ function contentList(items) {
 function card(title, description, symbol = "") {
     return `
         <div class="mini-card">
-            ${symbol ? `<div class="symbol">${symbol}</div>` : ""}
+            ${symbol ? `<div class="symbol">${getVintageIconSvg(symbol)}</div>` : ""}
             <h4>${title}</h4>
             <p>${description}</p>
         </div>
@@ -237,7 +284,7 @@ function cardGroup(items) {
 function diagramNode(symbol, label) {
     return `
         <div class="diagram-node">
-            <div class="diagram-icon">${symbol}</div>
+            <div class="diagram-icon">${getVintageIconSvg(symbol)}</div>
             <small>${label}</small>
         </div>
     `;
@@ -257,11 +304,45 @@ function simpleDiagram(items) {
 }
 
 // =====================================================
+// HALAMAN KIRI DEKORATIF SAAT SAMPUL (FRONTISPIECE)
+// =====================================================
+
+function frontispiecePage() {
+    return `
+        ${pageCornerOrnaments()}
+        <div class="frontispiece-page">
+            <svg class="frontispiece-svg" viewBox="0 0 260 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="130" cy="130" r="108" stroke="#72533B" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"/>
+                <circle cx="130" cy="130" r="95" stroke="#806344" stroke-width="1.6" opacity="0.8"/>
+                <circle cx="130" cy="130" r="68" stroke="#72533B" stroke-width="1" opacity="0.55"/>
+                <line x1="130" y1="10" x2="130" y2="250" stroke="#72533B" stroke-width="0.9" opacity="0.45"/>
+                <line x1="10" y1="130" x2="250" y2="130" stroke="#72533B" stroke-width="0.9" opacity="0.45"/>
+                <!-- Kompas Bintang Kartografi Kuno -->
+                <polygon points="130,30 142,118 130,130 118,118" fill="#72533B" opacity="0.85"/>
+                <polygon points="130,230 142,142 130,130 118,142" fill="#A58A60" opacity="0.75"/>
+                <polygon points="30,130 118,118 130,130 118,142" fill="#806344" opacity="0.8"/>
+                <polygon points="230,130 142,118 130,130 142,142" fill="#806344" opacity="0.8"/>
+                <polygon points="62,62 122,112 130,130 112,122" fill="#72533B" opacity="0.55"/>
+                <polygon points="198,62 148,122 130,130 138,112" fill="#72533B" opacity="0.55"/>
+                <polygon points="62,198 112,138 130,130 122,148" fill="#72533B" opacity="0.55"/>
+                <polygon points="198,198 138,148 130,130 148,138" fill="#72533B" opacity="0.55"/>
+                <circle cx="130" cy="130" r="14" fill="#F2E8D5" stroke="#30251F" stroke-width="2"/>
+                <circle cx="130" cy="130" r="5" fill="#72533B"/>
+                <!-- Awan / Ornamen peta kuno -->
+                <path d="M40 245 Q65 232 90 245 T140 245 T190 245 T225 245" stroke="#806344" stroke-width="1" opacity="0.5" fill="none"/>
+            </svg>
+            <div class="frontispiece-caption">CODEX TELECOMMUNICATIO • MMXXVI</div>
+        </div>
+    `;
+}
+
+// =====================================================
 // HALAMAN 1 - SAMPUL
 // =====================================================
 
 function coverPage(number = 1) {
     return `
+        ${pageCornerOrnaments()}
         <div class="cover-page">
 
             <div class="cover-top">
@@ -282,29 +363,37 @@ function coverPage(number = 1) {
             </p>
 
             <div class="network-art">
-                <svg viewBox="0 0 300 160"
+                <svg viewBox="0 0 300 165"
                      xmlns="http://www.w3.org/2000/svg"
                      fill="none">
-                    <g stroke="#20d6d2" stroke-width="2">
-                        <path d="M150 80 L65 35 L235 35 L150 130"/>
-                        <path d="M65 35 L65 125 L235 35"/>
-                        <path d="M235 35 L235 125 L65 125"/>
+                    <!-- Ilustrasi Ukiran Globe & Simpul Jaringan Klasik -->
+                    <g stroke="#72533B" stroke-width="1.3">
+                        <circle cx="150" cy="82" r="42" fill="#E8D8B9" fill-opacity="0.65"/>
+                        <ellipse cx="150" cy="82" rx="18" ry="42"/>
+                        <ellipse cx="150" cy="82" rx="34" ry="42" opacity="0.55"/>
+                        <line x1="108" y1="82" x2="192" y2="82"/>
+                        <path d="M114 62 Q150 70 186 62" opacity="0.7"/>
+                        <path d="M114 102 Q150 94 186 102" opacity="0.7"/>
                     </g>
-                    <g fill="#20d6d2">
-                        <circle cx="150" cy="80" r="15"/>
-                        <circle cx="65" cy="35" r="10"/>
-                        <circle cx="235" cy="35" r="10"/>
-                        <circle cx="65" cy="125" r="10"/>
-                        <circle cx="235" cy="125" r="10"/>
-                        <circle cx="150" cy="130" r="8"/>
+                    <g stroke="#30251F" stroke-width="1.3" stroke-dasharray="3 2">
+                        <path d="M108 82 L58 38"/>
+                        <path d="M192 82 L242 38"/>
+                        <path d="M112 100 L58 132"/>
+                        <path d="M188 100 L242 132"/>
+                        <path d="M58 38 L242 38" opacity="0.45"/>
                     </g>
-                    <g fill="#081b2b" stroke="#20d6d2" stroke-width="2">
-                        <rect x="132" y="65" width="36" height="28" rx="5"/>
+                    <!-- Terminal Klasik 4 Sudut -->
+                    <g fill="#F2E8D5" stroke="#30251F" stroke-width="1.4">
+                        <rect x="38" y="24" width="26" height="19" rx="2"/>
+                        <path d="M35 46 H67"/>
+                        <rect x="236" y="24" width="26" height="19" rx="2"/>
+                        <path d="M233 46 H265"/>
+                        <rect x="38" y="122" width="26" height="19" rx="2"/>
+                        <path d="M35 144 H67"/>
+                        <rect x="236" y="122" width="26" height="19" rx="2"/>
+                        <path d="M233 144 H265"/>
                     </g>
-                    <g stroke="#20d6d2" stroke-width="2">
-                        <path d="M142 100 H158"/>
-                        <path d="M150 93 V100"/>
-                    </g>
+                    <circle cx="150" cy="82" r="5" fill="#72533B" stroke="#30251F" stroke-width="1.2"/>
                 </svg>
             </div>
 
@@ -1191,10 +1280,18 @@ function page21(number = 21) {
 
 function page22(number = 22) {
     return `
+        ${pageCornerOrnaments()}
         <div class="quiz-page">
             <div class="quiz-label">09 / EVALUASI PEMBELAJARAN</div>
 
-            <div class="quiz-art">📝</div>
+            <div class="quiz-art">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="32" cy="36" r="20" fill="#E8D8B9" stroke="#72533B" stroke-width="1.6"/>
+                    <circle cx="32" cy="36" r="15" stroke="#806344" stroke-width="1" stroke-dasharray="2 2"/>
+                    <path d="M22 44 L44 14 C46 18 46 25 38 35 L24 46 Z" fill="#F2E8D5" stroke="#30251F" stroke-width="1.5"/>
+                    <path d="M20 48 L25 43" stroke="#30251F" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
 
             <h2>
                 SAATNYA <span>MENGUJI</span><br>
@@ -1270,6 +1367,28 @@ function renderCustomPage(pageData, number) {
             `;
         }
     }
+    // Media Bahan Ajar / File Pendukung
+    else if (pageData.materialType === "attachment" && (pageData.attachmentUrl || pageData.attachmentTitle)) {
+        const typeIcons = {
+            pdf: "📄",
+            drive: "📁",
+            slide: "📊",
+            doc: "📝",
+            link: "🌐"
+        };
+        const icon = typeIcons[pageData.attachmentType] || "📎";
+        const btnText = pageData.attachmentBtnLabel || "Buka / Unduh Bahan Ajar →";
+        contentHtml += `
+            <a href="${escapeHtml(pageData.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="custom-attachment-card">
+                <div class="attachment-icon-box">${icon}</div>
+                <div class="attachment-info-box">
+                    <div class="attachment-title-text">${escapeHtml(pageData.attachmentTitle || "Bahan Ajar Pendukung")}</div>
+                    <div class="attachment-sub-text">Klik untuk mengakses atau mengunduh materi ini</div>
+                </div>
+                <div class="attachment-action-btn">${escapeHtml(btnText)}</div>
+            </a>
+        `;
+    }
     // Poin-poin checklist
     if (pageData.bullets && pageData.bullets.length > 0) {
         contentHtml += `<ul class="content-list custom-content-list">`;
@@ -1296,6 +1415,7 @@ function renderCustomPage(pageData, number) {
     }
 
     return `
+        ${pageCornerOrnaments()}
         <div class="custom-page-wrapper">
             <div class="custom-page-scroll">
                 <div class="page-kicker">${escapeHtml(pageData.kicker || "MATERI TAMBAHAN")}</div>
@@ -1435,6 +1555,10 @@ async function rebuildMasterPages() {
             mediaCaption: cp.mediaCaption || "",
             videoSource: cp.videoSource,
             videoUrl: cp.videoUrl,
+            attachmentTitle: cp.attachmentTitle || "",
+            attachmentUrl: cp.attachmentUrl || "",
+            attachmentType: cp.attachmentType || "pdf",
+            attachmentBtnLabel: cp.attachmentBtnLabel || "Buka / Unduh Bahan Ajar →",
             pageNumber: getCustomPageNumber(cp),
             resolvedMediaSrc: resolvedUrl,
             rawCustomData: cp,
@@ -1548,8 +1672,18 @@ function updateDisplay() {
         const leftNumber = spreadStart;
         const rightNumber = spreadStart + 1;
 
-        leftContent.innerHTML = renderPage(leftNumber);
+        leftContent.innerHTML = leftNumber === 0 ? frontispiecePage() : renderPage(leftNumber);
         rightContent.innerHTML = renderPage(rightNumber);
+    }
+
+    const cornerLeftEl = document.getElementById("cornerCurlLeft");
+    const cornerRightEl = document.getElementById("cornerCurlRight");
+    if (cornerLeftEl) {
+        const atStart = isMobile ? mobilePage === 1 : spreadStart === 0;
+        cornerLeftEl.style.display = atStart ? "none" : "block";
+    }
+    if (cornerRightEl) {
+        cornerRightEl.style.display = isLastPage() ? "none" : "block";
     }
 
     const activePage = getActivePage();
@@ -1573,6 +1707,17 @@ function updateDisplay() {
     nextBtn.disabled = isLastPage();
 
     setupWayground();
+
+    // Pulihkan tanda stabilo, visual pita pembatas buku dongeng, dan ketebalan kertas 3D
+    if (typeof restoreHighlightsForVisiblePages === "function") {
+        restoreHighlightsForVisiblePages();
+    }
+    if (typeof updateRibbonVisual === "function") {
+        updateRibbonVisual();
+    }
+    if (typeof updatePaperThicknessStack === "function") {
+        updatePaperThicknessStack();
+    }
 }
 
 // Lompat langsung ke halaman yang dipilih di panel
@@ -1608,6 +1753,11 @@ function turnPage(direction) {
     ) return;
 
     isAnimating = true;
+
+    // Putar efek suara kertas membalik
+    if (typeof playPageTurnSound === "function") {
+        playPageTurnSound();
+    }
 
     if (isMobile) {
         const current = mobilePage;
@@ -1767,7 +1917,7 @@ function updateTeacherHeaderButton() {
 }
 
 // =====================================================
-// MODAL CONTROLLERS (LOGIN & PANEL GURU)
+// MODAL CONTROLLERS (LOGIN & PENGATURAN)
 // =====================================================
 
 const authModal = document.getElementById("teacherAuthModal");
@@ -1846,7 +1996,7 @@ function verifyLogin() {
         setTeacherSessionActive(true);
         closeAuth();
         openPanel();
-        showToast("Berhasil masuk ke Panel Guru!", "success");
+        showToast("Berhasil masuk ke Pengaturan!", "success");
     } else {
         if (errMsg) {
             errMsg.textContent = "PIN salah. Gunakan PIN bawaan: guru123";
@@ -1951,6 +2101,7 @@ let tempVideoBlob = null;
 const materialTypeRadios = document.querySelectorAll("input[name='materialType']");
 const imageSection = document.getElementById("imageInputSection");
 const videoSection = document.getElementById("videoInputSection");
+const attachmentSection = document.getElementById("attachmentInputSection");
 
 materialTypeRadios.forEach(radio => {
     radio.addEventListener("change", (e) => {
@@ -1959,14 +2110,21 @@ materialTypeRadios.forEach(radio => {
 
         const val = e.target.value;
         if (val === "image") {
-            imageSection.style.display = "block";
-            videoSection.style.display = "none";
+            if (imageSection) imageSection.style.display = "block";
+            if (videoSection) videoSection.style.display = "none";
+            if (attachmentSection) attachmentSection.style.display = "none";
         } else if (val === "video") {
-            imageSection.style.display = "none";
-            videoSection.style.display = "block";
+            if (imageSection) imageSection.style.display = "none";
+            if (videoSection) videoSection.style.display = "block";
+            if (attachmentSection) attachmentSection.style.display = "none";
+        } else if (val === "attachment") {
+            if (imageSection) imageSection.style.display = "none";
+            if (videoSection) videoSection.style.display = "none";
+            if (attachmentSection) attachmentSection.style.display = "block";
         } else {
-            imageSection.style.display = "none";
-            videoSection.style.display = "none";
+            if (imageSection) imageSection.style.display = "none";
+            if (videoSection) videoSection.style.display = "none";
+            if (attachmentSection) attachmentSection.style.display = "none";
         }
     });
 });
@@ -2079,6 +2237,14 @@ function clearMaterialForm() {
     document.getElementById("imageUrlInput").value = "";
     document.getElementById("youtubeUrlInput").value = "";
     document.getElementById("videoCaption").value = "";
+    const attTitle = document.getElementById("attachmentTitle");
+    if (attTitle) attTitle.value = "";
+    const attUrl = document.getElementById("attachmentUrl");
+    if (attUrl) attUrl.value = "";
+    const attType = document.getElementById("attachmentTypeSelect");
+    if (attType) attType.value = "pdf";
+    const attBtn = document.getElementById("attachmentBtnLabel");
+    if (attBtn) attBtn.value = "Buka / Unduh Bahan Ajar →";
     document.getElementById("pageNumber").value = String(getTotalPages() + 1);
 
     if (imageFileInput) imageFileInput.value = "";
@@ -2167,6 +2333,10 @@ async function saveMaterial() {
     let mediaCaption = "";
     let imageSource = "upload";
     let videoSource = "youtube";
+    let attachmentTitle = "";
+    let attachmentUrl = "";
+    let attachmentType = "pdf";
+    let attachmentBtnLabel = "";
 
     if (selectedType === "image") {
         imageSource = document.querySelector("input[name='imageSource']:checked").value;
@@ -2214,6 +2384,28 @@ async function saveMaterial() {
             }
             videoUrl = "";
         }
+    } else if (selectedType === "attachment") {
+        const attTitleEl = document.getElementById("attachmentTitle");
+        const attUrlEl = document.getElementById("attachmentUrl");
+        const attTypeEl = document.getElementById("attachmentTypeSelect");
+        const attBtnEl = document.getElementById("attachmentBtnLabel");
+
+        attachmentTitle = attTitleEl ? attTitleEl.value.trim() : "";
+        attachmentUrl = attUrlEl ? attUrlEl.value.trim() : "";
+        attachmentType = attTypeEl ? attTypeEl.value : "pdf";
+        attachmentBtnLabel = (attBtnEl ? attBtnEl.value.trim() : "") || "Buka / Unduh Bahan Ajar →";
+
+        if (!attachmentTitle) {
+            alert("Nama bahan ajar wajib diisi!");
+            if (attTitleEl) attTitleEl.focus();
+            return;
+        }
+        if (!isValidHttpUrl(attachmentUrl)) {
+            showToast("Masukkan link bahan ajar dengan alamat HTTP atau HTTPS yang valid (contoh link Google Drive atau PDF).", "error");
+            if (attUrlEl) attUrlEl.focus();
+            return;
+        }
+        mediaBlobId = null;
     } else {
         mediaBlobId = null;
     }
@@ -2234,6 +2426,10 @@ async function saveMaterial() {
             existing.videoSource = videoSource;
             existing.videoUrl = videoUrl;
             existing.mediaBlobId = mediaBlobId;
+            existing.attachmentTitle = attachmentTitle;
+            existing.attachmentUrl = attachmentUrl;
+            existing.attachmentType = attachmentType;
+            existing.attachmentBtnLabel = attachmentBtnLabel;
             existing.pageNumber = pageNumber;
             if (editingDefaultPageId) existing.sourceDefaultId = editingDefaultPageId;
             delete existing.placement;
@@ -2254,6 +2450,10 @@ async function saveMaterial() {
             videoUrl: videoUrl,
             mediaBlobId: mediaBlobId,
             mediaCaption: mediaCaption,
+            attachmentTitle: attachmentTitle,
+            attachmentUrl: attachmentUrl,
+            attachmentType: attachmentType,
+            attachmentBtnLabel: attachmentBtnLabel,
             pageNumber: pageNumber,
             sourceDefaultId: editingDefaultPageId,
             createdAt: Date.now()
@@ -2301,6 +2501,7 @@ function renderPageListTab() {
         if (!isDefault) {
             if (page.materialType === "image") mediaTag = `<span class="badge-tag tag-media">🖼️ Gambar</span>`;
             else if (page.materialType === "video") mediaTag = `<span class="badge-tag tag-media">🎬 Video</span>`;
+            else if (page.materialType === "attachment") mediaTag = `<span class="badge-tag tag-media">📎 Bahan Ajar</span>`;
             else mediaTag = `<span class="badge-tag tag-media">📝 Teks</span>`;
         } else if (page.id === "default_1") {
             mediaTag = `<span class="badge-tag curriculum">📘 Sampul</span>`;
@@ -2471,6 +2672,15 @@ function editCustomPage(pageId) {
         }
         document.getElementById("youtubeUrlInput").value = page.videoUrl || "";
         document.getElementById("videoCaption").value = page.mediaCaption || "";
+    } else if (page.materialType === "attachment") {
+        const attTitleEl = document.getElementById("attachmentTitle");
+        if (attTitleEl) attTitleEl.value = page.attachmentTitle || "";
+        const attUrlEl = document.getElementById("attachmentUrl");
+        if (attUrlEl) attUrlEl.value = page.attachmentUrl || "";
+        const attTypeEl = document.getElementById("attachmentTypeSelect");
+        if (attTypeEl) attTypeEl.value = page.attachmentType || "pdf";
+        const attBtnEl = document.getElementById("attachmentBtnLabel");
+        if (attBtnEl) attBtnEl.value = page.attachmentBtnLabel || "Buka / Unduh Bahan Ajar →";
     }
     const tabBtnAdd = document.getElementById("tabBtnAdd");
     if (tabBtnAdd) tabBtnAdd.click();
@@ -2565,6 +2775,742 @@ if (resetAllMaterialsBtn) {
 }
 
 // =====================================================
+// EFEK SUARA MEMBALIK KERTAS (WEB AUDIO API REALISTIS)
+// =====================================================
+
+let audioCtx = null;
+let soundEnabled = localStorage.getItem("flipbook_sound_enabled") !== "false";
+
+function getAudioContext() {
+    if (!audioCtx) {
+        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtxClass) {
+            audioCtx = new AudioCtxClass();
+        }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+    }
+    return audioCtx;
+}
+
+function playPageTurnSound() {
+    if (!soundEnabled) return;
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const duration = 0.22;
+        const sampleRate = ctx.sampleRate;
+        const bufferSize = Math.floor(sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
+        const data = buffer.getChannelData(0);
+
+        // Sintesis suara gesekan kertas halus (white noise dengan kurva friction)
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.08));
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        // Bandpass filter untuk suara serat kertas yang natural
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1600, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(750, ctx.currentTime + duration);
+        filter.Q.setValueAtTime(2.2, ctx.currentTime);
+
+        const gainNode = ctx.createGain();
+        gainNode.gain.setValueAtTime(0.01, ctx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        noise.start();
+    } catch (e) {
+        // Fallback jika audio dicegah oleh browser
+    }
+}
+
+function setupSoundUI() {
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIcon = document.getElementById("soundIcon");
+
+    function updateSoundBtnUI() {
+        if (!soundToggleBtn || !soundIcon) return;
+        if (soundEnabled) {
+            soundIcon.textContent = "🔊";
+            soundToggleBtn.classList.remove("muted");
+            soundToggleBtn.title = "Suara Membalik Kertas: Aktif";
+        } else {
+            soundIcon.textContent = "🔇";
+            soundToggleBtn.classList.add("muted");
+            soundToggleBtn.title = "Suara Membalik Kertas: Bisu";
+        }
+    }
+
+    if (soundToggleBtn) {
+        soundToggleBtn.addEventListener("click", () => {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem("flipbook_sound_enabled", soundEnabled ? "true" : "false");
+            updateSoundBtnUI();
+            if (soundEnabled) {
+                playPageTurnSound();
+                showToast("Efek suara lembaran kertas diaktifkan 🔊", "info");
+            } else {
+                showToast("Efek suara lembaran kertas dimatikan 🔇", "info");
+            }
+        });
+    }
+
+    updateSoundBtnUI();
+}
+
+// =====================================================
+// PITA PEMBATAS BUKU DONGENG (FAIRY-TALE RIBBON BOOKMARK)
+// =====================================================
+
+function getBookmarkPage() {
+    const val = localStorage.getItem("flipbook_bookmark_page");
+    return val ? parseInt(val, 10) : null;
+}
+
+function setBookmarkPage(pageNum) {
+    if (pageNum === null) {
+        localStorage.removeItem("flipbook_bookmark_page");
+        showToast("Pita pembatas buku dilepas.", "info");
+    } else {
+        localStorage.setItem("flipbook_bookmark_page", String(pageNum));
+        showToast(`🔖 Pita pembatas buku dongeng dipasang di Halaman ${pageNum}!`, "success");
+    }
+    updateRibbonVisual();
+}
+
+function updateRibbonVisual() {
+    const ribbon = document.getElementById("ribbonBookmark");
+    const ribbonBadge = document.getElementById("ribbonBadge");
+    const bookmarkActionLabel = document.getElementById("bookmarkActionLabel");
+    const jumpBookmarkBtn = document.getElementById("jumpBookmarkBtn");
+    const jumpBookmarkLabel = document.getElementById("jumpBookmarkLabel");
+    if (!ribbon) return;
+
+    const bookmarkedPage = getBookmarkPage();
+    const activePage = getActivePage();
+
+    const isCurrentPageMarked = bookmarkedPage && (
+        isMobile ? (activePage === bookmarkedPage) :
+        (bookmarkedPage === spreadStart || bookmarkedPage === (spreadStart + 1))
+    );
+
+    if (isCurrentPageMarked) {
+        ribbon.classList.add("is-marked");
+        if (ribbonBadge) ribbonBadge.textContent = `Halaman ${bookmarkedPage} Ditandai ★`;
+        if (bookmarkActionLabel) bookmarkActionLabel.textContent = `Halaman ${activePage} Ditandai 🔖`;
+        if (jumpBookmarkBtn) jumpBookmarkBtn.style.display = "none";
+    } else if (bookmarkedPage) {
+        ribbon.classList.remove("is-marked");
+        if (ribbonBadge) ribbonBadge.textContent = `Buka Hal. ${bookmarkedPage}`;
+        if (bookmarkActionLabel) bookmarkActionLabel.textContent = `Pindah Pembatas ke Hal. ${activePage}`;
+        if (jumpBookmarkBtn) {
+            jumpBookmarkBtn.style.display = "inline-flex";
+            if (jumpBookmarkLabel) jumpBookmarkLabel.textContent = `Buka Pembatas (Hal. ${bookmarkedPage})`;
+        }
+    } else {
+        ribbon.classList.remove("is-marked");
+        if (ribbonBadge) ribbonBadge.textContent = "Pasang Pembatas";
+        if (bookmarkActionLabel) bookmarkActionLabel.textContent = "Tandai Halaman Ini";
+        if (jumpBookmarkBtn) jumpBookmarkBtn.style.display = "none";
+    }
+}
+
+function setupBookmarkUI() {
+    const ribbon = document.getElementById("ribbonBookmark");
+    const bookmarkActionBtn = document.getElementById("bookmarkActionBtn");
+    const jumpBookmarkBtn = document.getElementById("jumpBookmarkBtn");
+
+    if (ribbon) {
+        ribbon.addEventListener("click", () => {
+            const currentBm = getBookmarkPage();
+            const activePage = getActivePage();
+            const isCurrentMarked = currentBm && (
+                isMobile ? (activePage === currentBm) :
+                (currentBm === spreadStart || currentBm === (spreadStart + 1))
+            );
+
+            if (isCurrentMarked) {
+                setBookmarkPage(null);
+            } else if (currentBm) {
+                goToPage(currentBm);
+            } else {
+                setBookmarkPage(activePage);
+            }
+        });
+    }
+
+    if (bookmarkActionBtn) {
+        bookmarkActionBtn.addEventListener("click", () => {
+            const currentBm = getBookmarkPage();
+            const activePage = getActivePage();
+            if (currentBm === activePage) {
+                setBookmarkPage(null);
+            } else {
+                setBookmarkPage(activePage);
+            }
+        });
+    }
+
+    if (jumpBookmarkBtn) {
+        jumpBookmarkBtn.addEventListener("click", () => {
+            const currentBm = getBookmarkPage();
+            if (currentBm) goToPage(currentBm);
+        });
+    }
+}
+
+// =====================================================
+// EFEK KETEBALAN BUKU FISIK 3D (PAPER STACK EDGES)
+// =====================================================
+
+function updatePaperThicknessStack() {
+    const leftEdge = document.getElementById("bookEdgeLeft");
+    const rightEdge = document.getElementById("bookEdgeRight");
+    if (!leftEdge || !rightEdge) return;
+
+    const total = getTotalPages();
+    const active = getActivePage();
+
+    const leftRatio = Math.max(0.12, Math.min(1, active / total));
+    const rightRatio = Math.max(0.12, Math.min(1, (total - active) / total));
+
+    leftEdge.style.width = `${Math.round(leftRatio * 14 + 3)}px`;
+    rightEdge.style.width = `${Math.round(rightRatio * 14 + 3)}px`;
+}
+
+// =====================================================
+// CORNER CURLS (SUDUT KERTAS MEMBALIK INTERAKTIF)
+// =====================================================
+
+function setupCornerCurls() {
+    const cornerLeft = document.getElementById("cornerCurlLeft");
+    const cornerRight = document.getElementById("cornerCurlRight");
+
+    if (cornerLeft) {
+        cornerLeft.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!window.__bookDragTriggered) turnPage("prev");
+        });
+    }
+    if (cornerRight) {
+        cornerRight.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!window.__bookDragTriggered) turnPage("next");
+        });
+    }
+}
+
+// =====================================================
+// DRAG / SWIPE INTERAKTIF UNTUK MEMBALIK HALAMAN
+// =====================================================
+
+function setupBookDragNavigation() {
+    const bookEl = document.getElementById("book");
+    if (!bookEl) return;
+
+    let pointerActive = false;
+    let startX = 0;
+    let startY = 0;
+    let dragSide = null; // "next" | "prev" | "swipe"
+    window.__bookDragTriggered = false;
+
+    bookEl.addEventListener("pointerdown", (e) => {
+        if (isAnimating || isStabiloModeActive) return;
+
+        // Jangan mengganggu link, tombol, input, video, atau iframe
+        if (e.target.closest("a, button, input, textarea, select, video, iframe, .ribbon-bookmark")) {
+            return;
+        }
+
+        const rect = bookEl.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        const isCornerHotspot = Boolean(e.target.closest(".corner-curl-hotspot"));
+        const onTextElement = Boolean(e.target.closest("p, h1, h2, h3, h4, li, td, th, span, b, strong, mark"));
+
+        // Pada mouse/desktop: aktifkan drag dari margin luar / sudut lipatan,
+        // atau jika bukan seleksi teks. Pada sentuhan (touch): aktifkan swipe di mana saja.
+        const edgeMargin = 54;
+        if (e.pointerType === "touch") {
+            dragSide = "swipe";
+        } else if (isCornerHotspot || relX >= rect.width - edgeMargin) {
+            dragSide = "next";
+        } else if (relX <= edgeMargin) {
+            dragSide = "prev";
+        } else if (!onTextElement) {
+            dragSide = relX > rect.width / 2 ? "next" : "prev";
+        } else {
+            return;
+        }
+
+        pointerActive = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        window.__bookDragTriggered = false;
+    });
+
+    document.addEventListener("pointerup", (e) => {
+        if (!pointerActive) return;
+        pointerActive = false;
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.15) {
+            return;
+        }
+
+        window.__bookDragTriggered = true;
+        setTimeout(() => { window.__bookDragTriggered = false; }, 120);
+
+        if (dx < -42) {
+            turnPage("next");
+        } else if (dx > 42) {
+            turnPage("prev");
+        }
+    });
+
+    document.addEventListener("pointercancel", () => {
+        pointerActive = false;
+    });
+}
+
+// =====================================================
+// PARTIKEL DEBU PERPUSTAKAAN KUNO (CANVAS RINGAN)
+// =====================================================
+
+function setupDustParticles() {
+    const canvas = document.getElementById("dustParticlesCanvas");
+    if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    const particles = [];
+    const COUNT = 42;
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    for (let i = 0; i < COUNT; i++) {
+        particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 0.7 + Math.random() * 1.6,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: -0.1 - Math.random() * 0.24,
+            alpha: 0.15 + Math.random() * 0.45,
+            phase: Math.random() * Math.PI * 2
+        });
+    }
+
+    function renderLoop() {
+        if (!document.hidden) {
+            ctx.clearRect(0, 0, width, height);
+            for (const p of particles) {
+                p.x += p.vx + Math.sin(p.phase) * 0.08;
+                p.y += p.vy;
+                p.phase += 0.015;
+
+                if (p.y < -10) {
+                    p.y = height + 10;
+                    p.x = Math.random() * width;
+                }
+                if (p.x < -10) p.x = width + 10;
+                if (p.x > width + 10) p.x = -10;
+
+                const twinkle = p.alpha * (0.7 + 0.3 * Math.sin(p.phase * 1.4));
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(232, 216, 185, ${twinkle.toFixed(3)})`;
+                ctx.fill();
+            }
+        }
+        requestAnimationFrame(renderLoop);
+    }
+
+    requestAnimationFrame(renderLoop);
+}
+
+// =====================================================
+// INTRO PEMBUKAAN BUKU KUNO (GRIMOIRE)
+// =====================================================
+
+function setupIntroExperience() {
+    const introOverlay = document.getElementById("introOverlay");
+    const mainApp = document.getElementById("mainApp");
+    const introBook = document.getElementById("introBook");
+    const introStage = document.getElementById("introStage");
+    const introLightBloom = document.getElementById("introLightBloom");
+    const openBookIntroBtn = document.getElementById("openBookIntroBtn");
+    const skipIntroBtn = document.getElementById("skipIntroBtn");
+    const replayIntroBtn = document.getElementById("replayIntroBtn");
+
+    if (!introOverlay || !mainApp) return;
+
+    let isIntroTransitioning = false;
+
+    function finishIntro() {
+        sessionStorage.setItem("netbook_intro_seen", "true");
+        introOverlay.classList.add("is-hidden");
+        mainApp.classList.remove("waiting-intro");
+        setTimeout(() => {
+            if (introOverlay.classList.contains("is-hidden")) {
+                introOverlay.style.display = "none";
+            }
+            isIntroTransitioning = false;
+        }, 700);
+    }
+
+    function openIntroBookSequence() {
+        if (isIntroTransitioning) return;
+        isIntroTransitioning = true;
+
+        if (typeof playPageTurnSound === "function") {
+            playPageTurnSound();
+        }
+        if (introBook) introBook.classList.add("is-opening");
+        if (introLightBloom) introLightBloom.classList.add("active");
+        if (introStage) introStage.classList.add("opening-zoom");
+
+        // Pastikan tampilan mulai dari halaman pertama saat dibuka
+        mobilePage = 1;
+        spreadStart = 0;
+        updateDisplay();
+
+        setTimeout(() => {
+            finishIntro();
+        }, 1150);
+    }
+
+    function showIntroAgain() {
+        isIntroTransitioning = false;
+        if (introBook) introBook.classList.remove("is-opening");
+        if (introLightBloom) introLightBloom.classList.remove("active");
+        if (introStage) introStage.classList.remove("opening-zoom");
+        introOverlay.style.display = "flex";
+        requestAnimationFrame(() => {
+            introOverlay.classList.remove("is-hidden");
+        });
+        mainApp.classList.add("waiting-intro");
+    }
+
+    if (openBookIntroBtn) {
+        openBookIntroBtn.addEventListener("click", openIntroBookSequence);
+    }
+    if (introBook) {
+        introBook.addEventListener("click", openIntroBookSequence);
+    }
+    if (skipIntroBtn) {
+        skipIntroBtn.addEventListener("click", () => {
+            if (isIntroTransitioning) return;
+            finishIntro();
+        });
+    }
+    if (replayIntroBtn) {
+        replayIntroBtn.addEventListener("click", showIntroAgain);
+    }
+
+    // Tampilkan intro hanya pada pembukaan sesi awal
+    const introAlreadySeen = sessionStorage.getItem("netbook_intro_seen") === "true";
+    if (introAlreadySeen) {
+        introOverlay.style.display = "none";
+        introOverlay.classList.add("is-hidden");
+        mainApp.classList.remove("waiting-intro");
+    } else {
+        introOverlay.style.display = "flex";
+        introOverlay.classList.remove("is-hidden");
+        mainApp.classList.add("waiting-intro");
+    }
+}
+
+// =====================================================
+// FITUR PENANDA STABILO / HIGHLIGHTER
+// =====================================================
+
+let activeStabiloColor = "yellow";
+let isStabiloModeActive = false;
+let currentSelectedPage = null;
+
+function getAllHighlights() {
+    try {
+        const data = localStorage.getItem("flipbook_highlights");
+        return data ? JSON.parse(data) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function getPageHighlights(pageNum) {
+    const all = getAllHighlights();
+    return all.filter(h => h.page === pageNum);
+}
+
+function saveHighlight(pageNum, text, color) {
+    if (!text || text.trim().length < 2) return null;
+    const list = getAllHighlights();
+    const id = "hl_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
+    list.push({
+        id: id,
+        page: pageNum,
+        text: text.trim(),
+        color: color || "yellow"
+    });
+    localStorage.setItem("flipbook_highlights", JSON.stringify(list));
+    return id;
+}
+
+function removeHighlight(id) {
+    const list = getAllHighlights();
+    const updated = list.filter(h => h.id !== id);
+    localStorage.setItem("flipbook_highlights", JSON.stringify(updated));
+    restoreHighlightsForVisiblePages();
+    showToast("Stabilo dihapus.", "info");
+}
+
+function clearHighlightsForPage(pageNum) {
+    const list = getAllHighlights();
+    const updated = list.filter(h => h.page !== pageNum);
+    localStorage.setItem("flipbook_highlights", JSON.stringify(updated));
+    restoreHighlightsForVisiblePages();
+    showToast(`Semua stabilo di Halaman ${pageNum} telah dibersihkan.`, "info");
+}
+
+function highlightTextInNode(rootNode, searchText, color, id) {
+    if (!searchText || !rootNode) return;
+    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, null, false);
+    const nodesToReplace = [];
+
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.parentElement && (
+            node.parentElement.closest("button") ||
+            node.parentElement.closest(".btn-primary") ||
+            node.parentElement.closest(".page-number") ||
+            node.parentElement.closest("mark.book-highlight")
+        )) {
+            continue;
+        }
+
+        const idx = node.nodeValue.indexOf(searchText);
+        if (idx !== -1) {
+            nodesToReplace.push({ node, idx, length: searchText.length });
+        }
+    }
+
+    nodesToReplace.forEach(({ node, idx, length }) => {
+        const text = node.nodeValue;
+        const before = text.substring(0, idx);
+        const match = text.substring(idx, idx + length);
+        const after = text.substring(idx + length);
+
+        const mark = document.createElement("mark");
+        mark.className = `book-highlight hl-${color}`;
+        mark.dataset.hlId = id;
+        mark.textContent = match;
+        mark.title = "Klik untuk menghapus stabilo ini";
+
+        mark.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (confirm("Hapus tanda stabilo ini?")) {
+                removeHighlight(id);
+            }
+        });
+
+        const parent = node.parentNode;
+        if (!parent) return;
+
+        if (before) parent.insertBefore(document.createTextNode(before), node);
+        parent.insertBefore(mark, node);
+        if (after) parent.insertBefore(document.createTextNode(after), node);
+        parent.removeChild(node);
+    });
+}
+
+function unwrapHighlightsInContainer(container) {
+    if (!container) return;
+    const marks = container.querySelectorAll("mark.book-highlight");
+    if (!marks.length) return;
+    marks.forEach(mark => {
+        const textNode = document.createTextNode(mark.textContent);
+        mark.parentNode.replaceChild(textNode, mark);
+    });
+    container.normalize();
+}
+
+function applyHighlightsToContainer(container, pageNum) {
+    if (!container || !pageNum) return;
+    unwrapHighlightsInContainer(container);
+    const pageHighlights = getPageHighlights(pageNum);
+    if (!pageHighlights || pageHighlights.length === 0) return;
+
+    pageHighlights.forEach(hl => {
+        highlightTextInNode(container, hl.text, hl.color, hl.id);
+    });
+}
+
+function restoreHighlightsForVisiblePages() {
+    if (isMobile) {
+        unwrapHighlightsInContainer(leftContent);
+        applyHighlightsToContainer(rightContent, mobilePage);
+    } else {
+        if (spreadStart > 0) {
+            applyHighlightsToContainer(leftContent, spreadStart);
+        } else {
+            unwrapHighlightsInContainer(leftContent);
+        }
+        applyHighlightsToContainer(rightContent, spreadStart + 1);
+    }
+}
+
+function setupStabiloUI() {
+    const stabiloToggleBtn = document.getElementById("stabiloToggleBtn");
+    const stabiloPalette = document.getElementById("stabiloPalette");
+    const stabiloPopover = document.getElementById("stabiloPopover");
+    const clearBtn = document.getElementById("clearPageHighlightsBtn");
+    const bookEl = document.getElementById("book");
+
+    if (stabiloToggleBtn) {
+        stabiloToggleBtn.addEventListener("click", () => {
+            isStabiloModeActive = !isStabiloModeActive;
+            stabiloToggleBtn.classList.toggle("active", isStabiloModeActive);
+            if (bookEl) bookEl.classList.toggle("stabilo-mode-active", isStabiloModeActive);
+            if (isStabiloModeActive) {
+                showToast(`Mode Stabilo Aktif (${activeStabiloColor.toUpperCase()}). Seleksi teks untuk menandai!`, "info");
+            } else {
+                if (stabiloPopover) stabiloPopover.style.display = "none";
+            }
+        });
+    }
+
+    if (stabiloPalette) {
+        stabiloPalette.querySelectorAll(".palette-swatch").forEach(swatch => {
+            swatch.addEventListener("click", () => {
+                stabiloPalette.querySelectorAll(".palette-swatch").forEach(s => s.classList.remove("active"));
+                swatch.classList.add("active");
+                activeStabiloColor = swatch.getAttribute("data-color");
+
+                if (!isStabiloModeActive && stabiloToggleBtn) {
+                    isStabiloModeActive = true;
+                    stabiloToggleBtn.classList.add("active");
+                    if (bookEl) bookEl.classList.toggle("stabilo-mode-active", true);
+                }
+                showToast(`Warna stabilo dipilih: ${activeStabiloColor.toUpperCase()}`, "info");
+            });
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+            const page = getActivePage();
+            clearHighlightsForPage(page);
+            if (!isMobile && spreadStart > 0 && spreadStart !== page) {
+                clearHighlightsForPage(spreadStart);
+            }
+        });
+    }
+
+    // Seleksi teks pada halaman buku
+    document.addEventListener("mouseup", (e) => {
+        if (stabiloPopover && stabiloPopover.contains(e.target)) return;
+        if (e.target.closest(".corner-curl-hotspot, .ribbon-bookmark")) return;
+
+        setTimeout(() => {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed || !sel.rangeCount) {
+                if (stabiloPopover && !stabiloPopover.contains(e.target)) {
+                    stabiloPopover.style.display = "none";
+                }
+                return;
+            }
+
+            const range = sel.getRangeAt(0);
+            const text = sel.toString().trim();
+
+            if (!bookEl || !bookEl.contains(range.commonAncestorContainer)) {
+                if (stabiloPopover) stabiloPopover.style.display = "none";
+                return;
+            }
+
+            if (text.length < 2) return;
+
+            let targetPage = getActivePage();
+            const leftPageEl = document.querySelector(".left-page");
+            if (!isMobile && leftPageEl && leftPageEl.contains(range.commonAncestorContainer)) {
+                targetPage = spreadStart;
+            } else if (!isMobile) {
+                targetPage = spreadStart + 1;
+            }
+
+            currentSelectedPage = targetPage;
+
+            if (isStabiloModeActive) {
+                saveHighlight(targetPage, text, activeStabiloColor);
+                restoreHighlightsForVisiblePages();
+                sel.removeAllRanges();
+                if (stabiloPopover) stabiloPopover.style.display = "none";
+                showToast(`Teks berhasil distabilo (${activeStabiloColor})! 🖍️`, "success");
+                return;
+            }
+
+            const rect = range.getBoundingClientRect();
+            if (stabiloPopover && rect.width > 0) {
+                const centerX = Math.max(110, Math.min(window.innerWidth - 110, rect.left + rect.width / 2));
+                const topY = Math.max(48, rect.top - 8);
+                stabiloPopover.style.left = `${centerX}px`;
+                stabiloPopover.style.top = `${topY}px`;
+                stabiloPopover.style.display = "flex";
+            }
+        }, 30);
+    });
+
+    if (stabiloPopover) {
+        stabiloPopover.querySelectorAll(".hl-pop-btn:not(.hl-remove)").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const color = btn.getAttribute("data-color");
+                const sel = window.getSelection();
+                const text = sel ? sel.toString().trim() : "";
+                if (text && currentSelectedPage) {
+                    saveHighlight(currentSelectedPage, text, color);
+                    restoreHighlightsForVisiblePages();
+                    sel.removeAllRanges();
+                    showToast(`Teks distabilo (${color})! 🖍️`, "success");
+                }
+                stabiloPopover.style.display = "none";
+            });
+        });
+
+        const popoverRemoveBtn = document.getElementById("popoverRemoveBtn");
+        if (popoverRemoveBtn) {
+            popoverRemoveBtn.addEventListener("click", () => {
+                stabiloPopover.style.display = "none";
+                const sel = window.getSelection();
+                if (sel) sel.removeAllRanges();
+            });
+        }
+    }
+}
+
+// =====================================================
 // INISIALISASI FLIPBOOK
 // =====================================================
 
@@ -2573,11 +3519,19 @@ async function initializeFlipbook() {
     mobilePage = 1;
     spreadStart = 0;
 
+    setupDustParticles();
+    setupIntroExperience();
+    setupSoundUI();
+    setupBookmarkUI();
+    setupStabiloUI();
+    setupCornerCurls();
+    setupBookDragNavigation();
+
     updateTeacherHeaderButton();
     await rebuildMasterPages();
     updateDisplay();
 
-    console.log("Flipbook 22 Halaman berhasil diinisialisasi.");
+    console.log("NETBOOK Dark Vintage Fantasy Flipbook berhasil diinisialisasi.");
     console.log("Total Halaman:", getTotalPages());
 }
 
