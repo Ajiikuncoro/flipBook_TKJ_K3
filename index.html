@@ -176,14 +176,9 @@
                     ↺ <span>Intro</span>
                 </button>
 
-                <button class="teacher-panel-trigger wood-btn" id="openTeacherPanelBtn" type="button" onclick="handleTeacherBtnClick(event)" title="Pengaturan Buku">
-                    <span class="btn-icon" id="panelLockIcon">🔒</span>
-                    <span class="btn-text" id="panelBtnText">Pengaturan</span>
+                <button class="teacher-panel-trigger wood-btn wood-square-btn" id="openTeacherPanelBtn" type="button" onclick="handleTeacherBtnClick(event)" aria-label="Pengaturan guru">
+                    <span class="btn-icon" aria-hidden="true">👤</span>
                     <span class="teacher-active-dot" id="teacherActiveDot" style="display:none;" title="Sesi Guru Aktif"></span>
-                </button>
-
-                <button class="sound-toggle-btn wood-btn wood-square-btn" id="soundToggleBtn" type="button" title="Suara Membalik Lembaran Kertas (Aktif)">
-                    <span id="soundIcon">🔊</span>
                 </button>
 
                 <button class="icon-button wood-btn wood-square-btn" id="fullscreenBtn"
@@ -613,7 +608,7 @@
                         <div class="form-group">
                             <label class="form-label" for="pageNumber">Nomor Halaman Materi:</label>
                             <input type="number" id="pageNumber" class="form-control" min="1" step="1" required>
-                            <span class="field-hint">Tentukan nomor halaman (maksimal 100). Halaman lain otomatis bergeser; halaman baru default ditambahkan di urutan terakhir.</span>
+                            <span class="field-hint">Tentukan nomor halaman (maksimal 250). Halaman lain otomatis bergeser; halaman baru default ditambahkan di urutan terakhir.</span>
                         </div>
 
                         <!-- TOMBOL AKSI FORM -->
@@ -699,6 +694,7 @@
     <!-- TOAST NOTIFIKASI -->
     <div class="toast-container" id="toastContainer"></div>
 
+    <script src="audio.js?v=1.0"></script>
     <script src="script.js?v=4.0"></script>
 </body>
 </html>

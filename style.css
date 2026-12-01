@@ -19,7 +19,7 @@
 
     --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
     --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
-    --page-width: clamp(240px, min(28vw, 34vh), 425px);
+    --page-width: clamp(290px, min(31vw, 40vh), 445px);
 }
 
 * {
@@ -592,6 +592,8 @@ button {
 /* ===================================================== */
 
 .topbar {
+    position: relative;
+    z-index: 45;
     min-height: 60px;
     padding: 8px 5%;
     display: flex;
@@ -690,13 +692,9 @@ button {
     color: var(--parchment);
 }
 
-.sound-toggle-btn.muted {
-    opacity: 0.55;
-}
-
 .teacher-panel-trigger {
     height: 36px;
-    padding: 0 13px;
+    padding: 0;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -941,7 +939,7 @@ button {
     position: relative;
     display: flex;
     width: calc(var(--page-width) * 2);
-    height: clamp(340px, calc(100vh - 350px), 520px);
+    height: clamp(410px, calc(100vh - 300px), 580px);
     transform-style: preserve-3d;
     border-radius: 8px;
     /* Hardcover kulit cokelat tua & pengikat bronze */
@@ -1167,25 +1165,13 @@ button {
 .page-inner {
     height: 100%;
     width: 100%;
-    padding: 7% 7.5%;
+    padding: 24px 26px 16px;
     position: relative;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     background:
         radial-gradient(ellipse at 50% 45%, var(--ivory) 0%, var(--parchment) 92%, #D9C39F 100%);
-    scrollbar-width: thin;
-    scrollbar-color: var(--bronze) var(--parchment);
-}
-
-.page-inner::-webkit-scrollbar {
-    width: 4px;
-}
-
-.page-inner::-webkit-scrollbar-thumb {
-    background: var(--bronze);
-    border-radius: 4px;
 }
 
 /* Bingkai border tipis & ornamen sudut halaman */
@@ -1195,16 +1181,40 @@ button {
     inset: 10px;
     border: 1px solid rgba(114, 83, 59, 0.28);
     pointer-events: none;
+    z-index: 4;
+}
+
+.page-scroll-body,
+.custom-page-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    padding: 4px 8px 10px 4px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
     z-index: 2;
+}
+
+.page-scroll-body > *,
+.custom-page-scroll > * {
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+.right-page .page-kicker {
+    padding-right: 28px;
 }
 
 .page-ornament-corner {
     position: absolute;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     pointer-events: none;
-    z-index: 3;
-    opacity: 0.45;
+    z-index: 5;
+    opacity: 0.48;
 }
 
 .page-ornament-corner.tl { top: 8px; left: 8px; }
@@ -1248,7 +1258,7 @@ button {
     inset: 0;
     width: 100%;
     height: 100%;
-    padding: 7% 7.5%;
+    padding: 24px 26px 16px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1261,6 +1271,7 @@ button {
     inset: 10px;
     border: 1px solid rgba(114, 83, 59, 0.28);
     pointer-events: none;
+    z-index: 4;
 }
 
 .flip-front {
@@ -1346,8 +1357,8 @@ button {
 .corner-curl-hotspot {
     position: absolute;
     bottom: 0;
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
     z-index: 16;
     cursor: pointer;
     overflow: hidden;
@@ -1385,17 +1396,25 @@ button {
 /* ===================================================== */
 
 .page-number {
-    margin-top: auto;
-    padding-top: 7px;
+    margin-top: 6px;
+    padding: 6px 12px 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     border-top: 1px solid rgba(114, 83, 59, 0.25);
     color: var(--ink-muted);
     font-family: var(--font-display);
     font-size: 8.5px;
     letter-spacing: 1.2px;
     flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+}
+
+.page-number span,
+.page-number b {
+    white-space: nowrap;
 }
 
 .page-number b {
@@ -1506,18 +1525,23 @@ button {
 
 /* FRONTISPIECE KIRI SAAT SAMPUL DIBUKA */
 .frontispiece-page {
-    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 6%;
+    padding: 10px 8px;
 }
 
 .frontispiece-svg {
-    width: 86%;
-    max-width: 290px;
+    width: 84%;
+    max-width: 280px;
+    max-height: 76%;
     height: auto;
     opacity: 0.88;
 }
@@ -1532,17 +1556,25 @@ button {
 
 /* HALAMAN 1 - SAMPUL DALAM (PARCHMENT TITLE PAGE) */
 .cover-page {
-    height: 100%;
-    padding: 4% 3% 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    padding: 0;
     color: var(--ink);
     position: relative;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+}
+
+.cover-scroll-body {
+    padding: 4px 8px 6px 4px;
 }
 
 .cover-top {
     display: flex;
     justify-content: space-between;
+    gap: 8px;
     font-family: var(--font-display);
     font-size: 8.5px;
     letter-spacing: 2px;
@@ -1555,9 +1587,9 @@ button {
 .cover-title {
     position: relative;
     z-index: 2;
-    margin-top: 9%;
+    margin-top: 7%;
     font-family: var(--font-display);
-    font-size: clamp(18px, 2.3vw, 26px);
+    font-size: clamp(18px, 2.2vw, 25px);
     line-height: 1.18;
     font-weight: 700;
     text-align: center;
@@ -1571,7 +1603,7 @@ button {
 .cover-subtitle {
     position: relative;
     z-index: 2;
-    margin-top: 10px;
+    margin-top: 8px;
     color: var(--ink-soft);
     font-size: 10px;
     line-height: 1.55;
@@ -1581,8 +1613,10 @@ button {
 
 .network-art {
     position: relative;
-    height: 33%;
-    margin-top: 10px;
+    flex: 1 1 115px;
+    min-height: 95px;
+    max-height: 175px;
+    margin-top: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1674,11 +1708,18 @@ button {
     margin-top: 8px;
 }
 
+.cards > *,
+.mind-branches > * {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
 .mini-card {
     padding: 8px 9px;
     border-radius: 6px;
     background: rgba(229, 212, 181, 0.5);
     border: 1px solid rgba(114, 83, 59, 0.28);
+    min-width: 0;
 }
 
 .mini-card .symbol {
@@ -1849,16 +1890,23 @@ button {
 
 /* HALAMAN 22 - EVALUASI WAYGROUND */
 .quiz-page {
-    height: 100%;
-    padding: 8% 7% 2%;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    padding: 0;
     text-align: center;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    overflow: hidden;
+}
+
+.quiz-scroll-body {
     align-items: center;
+    padding: 8px 8px 10px;
 }
 
 .quiz-label {
+    margin-top: auto;
     font-family: var(--font-display);
     font-size: 8.5px;
     font-weight: 700;
@@ -1919,6 +1967,7 @@ button {
 
 .quiz-note {
     margin-top: 9px;
+    margin-bottom: auto;
     font-size: 8.5px;
     color: var(--ink-muted);
     font-style: italic;
@@ -1926,24 +1975,13 @@ button {
 
 /* CUSTOM PAGE ELEMENTS */
 .custom-page-wrapper {
-    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
     width: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
-
-.custom-page-scroll {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 4px;
-    display: flex;
-    flex-direction: column;
-}
-
-.custom-page-scroll::-webkit-scrollbar { width: 4px; }
-.custom-page-scroll::-webkit-scrollbar-thumb { background: var(--bronze); border-radius: 4px; }
 
 .custom-page-media-container {
     margin: 8px 0;
@@ -2892,26 +2930,150 @@ textarea.form-control {
 /* RESPONSIVE: LAPTOP, TABLET & SMARTPHONE               */
 /* ===================================================== */
 
+@media (max-height: 500px) {
+    .page-inner,
+    .flip-face {
+        padding: 12px 14px 10px;
+    }
+
+    .page-scroll-body,
+    .custom-page-scroll {
+        padding: 2px 5px 6px 2px;
+    }
+
+    .page-kicker {
+        font-size: 8px;
+        letter-spacing: 1.3px;
+        margin-bottom: 3px;
+    }
+
+    .page-title {
+        font-size: 15px;
+        line-height: 1.16;
+        margin-bottom: 5px;
+        padding-bottom: 4px;
+    }
+
+    .page-description {
+        font-size: 9.5px;
+        line-height: 1.4;
+    }
+
+    .section-label {
+        margin-top: 5px;
+        margin-bottom: 4px;
+    }
+
+    .content-list {
+        gap: 5px;
+    }
+
+    .content-list li {
+        font-size: 9px;
+        line-height: 1.35;
+    }
+
+    .cards {
+        gap: 5px;
+        margin-top: 4px;
+    }
+
+    .mini-card {
+        padding: 5px 6px;
+    }
+
+    .mini-card .symbol {
+        width: 22px;
+        height: 22px;
+        margin-bottom: 3px;
+        font-size: 12px;
+    }
+
+    .mini-card h4 {
+        font-size: 9px;
+        margin-bottom: 2px;
+    }
+
+    .mini-card p {
+        font-size: 8px;
+        line-height: 1.3;
+    }
+
+    .diagram {
+        gap: 3px;
+        margin: 6px 0;
+        padding: 7px 5px;
+    }
+
+    .diagram-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .mindmap {
+        margin: 5px 0;
+        padding: 6px;
+    }
+
+    .mind-center {
+        padding: 4px 8px;
+    }
+
+    .mind-branches {
+        gap: 5px;
+        margin-top: 5px;
+    }
+
+    .mind-branch {
+        padding: 5px;
+    }
+
+    .mind-branch h4 {
+        margin-bottom: 2px;
+    }
+
+    .mind-branch p {
+        font-size: 8px;
+        line-height: 1.3;
+    }
+
+    .info-box {
+        margin-top: 6px;
+        padding: 7px 8px;
+        font-size: 8.5px;
+        line-height: 1.4;
+    }
+}
+
 @media (max-width: 1024px) {
     :root {
-        --page-width: clamp(220px, 38vw, 330px);
+        --page-width: clamp(230px, 41vw, 355px);
     }
 
     .header-info {
         display: none;
     }
+
+    .book {
+        height: clamp(390px, calc(100vh - 285px), 540px);
+    }
+
+    .page-inner,
+    .flip-face {
+        padding: 21px 22px 15px;
+    }
 }
 
 @media (min-width: 601px) and (max-height: 800px) {
     .topbar {
-        min-height: 52px;
-        padding-top: 6px;
-        padding-bottom: 6px;
+        min-height: 50px;
+        padding-top: 5px;
+        padding-bottom: 5px;
     }
 
     .brand-emblem {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
     }
 
     .main-content {
@@ -2920,7 +3082,7 @@ textarea.form-control {
     }
 
     .intro {
-        margin-bottom: 5px;
+        margin-bottom: 4px;
     }
 
     .intro p {
@@ -2932,7 +3094,7 @@ textarea.form-control {
     }
 
     .reading-toolbar {
-        margin-bottom: 7px;
+        margin-bottom: 6px;
         padding-top: 5px;
         padding-bottom: 5px;
         flex-shrink: 0;
@@ -2942,21 +3104,30 @@ textarea.form-control {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 6px;
+        padding: 6px 14px 14px;
     }
 
     .book {
-        width: min(86vw, 900px);
-        height: auto;
-        aspect-ratio: 2 / 1.42;
+        width: min(88vw, calc(clamp(320px, calc(100vh - 265px), 520px) * 1.44));
+        height: clamp(320px, calc(100vh - 265px), 520px);
         flex-shrink: 0;
     }
 
+    .page-inner,
+    .flip-face {
+        padding: 19px 22px 14px;
+    }
+
     .navigation {
-        margin-top: 5px;
+        margin-top: 4px;
     }
 
     .bottom-tools {
+        margin-top: 6px;
+        gap: 10px;
+    }
+
+    .keyboard-hint {
         display: none;
     }
 
@@ -3037,18 +3208,38 @@ textarea.form-control {
 
     .teacher-panel-trigger {
         height: 32px;
-        padding: 0 9px;
-        font-size: 10px;
-        white-space: nowrap;
+        padding: 0;
+    }
+
+    .skip-intro-btn {
+        top: 14px;
+        right: 14px;
+        padding: 6px 11px;
+        font-size: 9.5px;
     }
 
     .book-scene {
-        padding: 8px 6px 16px;
+        padding: 8px 6px 14px;
     }
 
     .book {
         width: var(--page-width);
-        height: clamp(470px, 68vh, 560px);
+        height: clamp(430px, 65vh, 560px);
+        height: clamp(430px, 65dvh, 560px);
+    }
+
+    .page-inner,
+    .flip-face {
+        padding: 19px 18px 14px;
+    }
+
+    .page-number {
+        padding: 6px 10px 0;
+        font-size: 8px;
+    }
+
+    .page-title {
+        font-size: clamp(15px, 4.4vw, 19px);
     }
 
     .book-clasp-left,
@@ -3118,6 +3309,27 @@ textarea.form-control {
     .item-actions {
         width: 100%;
         max-width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    :root {
+        --page-width: 92vw;
+    }
+
+    .page-inner,
+    .flip-face {
+        padding: 17px 15px 13px;
+    }
+
+    .cards,
+    .mind-branches {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-button {
+        min-width: 82px;
+        padding: 7px 8px;
     }
 }
 

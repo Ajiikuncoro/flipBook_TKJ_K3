@@ -38,6 +38,7 @@ let isAnimating = false;
 
 // Master pages array (berisi 22 halaman kurikulum + halaman materi guru)
 let masterPages = [];
+let sourceMasterPages = [];
 
 // =====================================================
 // INDEXEDDB STORAGE (PENYIMPANAN GAMBAR & VIDEO LOKAL)
@@ -232,9 +233,11 @@ function pageFooter(number) {
 function normalPage(number, title, kicker, content) {
     return `
         ${pageCornerOrnaments()}
-        <div class="page-kicker">${kicker}</div>
-        <h2 class="page-title">${title}</h2>
-        ${content}
+        <div class="page-scroll-body">
+            <div class="page-kicker">${kicker}</div>
+            <h2 class="page-title">${title}</h2>
+            ${content}
+        </div>
         ${pageFooter(number)}
     `;
 }
@@ -344,67 +347,68 @@ function coverPage(number = 1) {
     return `
         ${pageCornerOrnaments()}
         <div class="cover-page">
-
-            <div class="cover-top">
-                <span>NETBOOK / 01</span>
-                <span>LEARNING MEDIA</span>
-            </div>
-
-            <h1 class="cover-title">
-                MEDIA DAN
-                <span>JARINGAN</span>
-                TELEKOMUNIKASI
-            </h1>
-
-            <p class="cover-subtitle">
-                Media Pembelajaran Interaktif<br>
-                Dasar-Dasar Teknik Jaringan Komputer
-                dan Telekomunikasi
-            </p>
-
-            <div class="network-art">
-                <svg viewBox="0 0 300 165"
-                     xmlns="http://www.w3.org/2000/svg"
-                     fill="none">
-                    <!-- Ilustrasi Ukiran Globe & Simpul Jaringan Klasik -->
-                    <g stroke="#72533B" stroke-width="1.3">
-                        <circle cx="150" cy="82" r="42" fill="#E8D8B9" fill-opacity="0.65"/>
-                        <ellipse cx="150" cy="82" rx="18" ry="42"/>
-                        <ellipse cx="150" cy="82" rx="34" ry="42" opacity="0.55"/>
-                        <line x1="108" y1="82" x2="192" y2="82"/>
-                        <path d="M114 62 Q150 70 186 62" opacity="0.7"/>
-                        <path d="M114 102 Q150 94 186 102" opacity="0.7"/>
-                    </g>
-                    <g stroke="#30251F" stroke-width="1.3" stroke-dasharray="3 2">
-                        <path d="M108 82 L58 38"/>
-                        <path d="M192 82 L242 38"/>
-                        <path d="M112 100 L58 132"/>
-                        <path d="M188 100 L242 132"/>
-                        <path d="M58 38 L242 38" opacity="0.45"/>
-                    </g>
-                    <!-- Terminal Klasik 4 Sudut -->
-                    <g fill="#F2E8D5" stroke="#30251F" stroke-width="1.4">
-                        <rect x="38" y="24" width="26" height="19" rx="2"/>
-                        <path d="M35 46 H67"/>
-                        <rect x="236" y="24" width="26" height="19" rx="2"/>
-                        <path d="M233 46 H265"/>
-                        <rect x="38" y="122" width="26" height="19" rx="2"/>
-                        <path d="M35 144 H67"/>
-                        <rect x="236" y="122" width="26" height="19" rx="2"/>
-                        <path d="M233 144 H265"/>
-                    </g>
-                    <circle cx="150" cy="82" r="5" fill="#72533B" stroke="#30251F" stroke-width="1.2"/>
-                </svg>
-            </div>
-
-            <div class="cover-meta">
-                <div>
-                    <strong>SMK/MAK KELAS X</strong><br>
-                    FASE E
+            <div class="page-scroll-body cover-scroll-body">
+                <div class="cover-top">
+                    <span>NETBOOK / 01</span>
+                    <span>LEARNING MEDIA</span>
                 </div>
-                <div>
-                    <strong>ELEMEN</strong><br>
-                    MEDIA DAN JARINGAN
+
+                <h1 class="cover-title">
+                    MEDIA DAN
+                    <span>JARINGAN</span>
+                    TELEKOMUNIKASI
+                </h1>
+
+                <p class="cover-subtitle">
+                    Media Pembelajaran Interaktif<br>
+                    Dasar-Dasar Teknik Jaringan Komputer
+                    dan Telekomunikasi
+                </p>
+
+                <div class="network-art">
+                    <svg viewBox="0 0 300 165"
+                         xmlns="http://www.w3.org/2000/svg"
+                         fill="none">
+                        <!-- Ilustrasi Ukiran Globe & Simpul Jaringan Klasik -->
+                        <g stroke="#72533B" stroke-width="1.3">
+                            <circle cx="150" cy="82" r="42" fill="#E8D8B9" fill-opacity="0.65"/>
+                            <ellipse cx="150" cy="82" rx="18" ry="42"/>
+                            <ellipse cx="150" cy="82" rx="34" ry="42" opacity="0.55"/>
+                            <line x1="108" y1="82" x2="192" y2="82"/>
+                            <path d="M114 62 Q150 70 186 62" opacity="0.7"/>
+                            <path d="M114 102 Q150 94 186 102" opacity="0.7"/>
+                        </g>
+                        <g stroke="#30251F" stroke-width="1.3" stroke-dasharray="3 2">
+                            <path d="M108 82 L58 38"/>
+                            <path d="M192 82 L242 38"/>
+                            <path d="M112 100 L58 132"/>
+                            <path d="M188 100 L242 132"/>
+                            <path d="M58 38 L242 38" opacity="0.45"/>
+                        </g>
+                        <!-- Terminal Klasik 4 Sudut -->
+                        <g fill="#F2E8D5" stroke="#30251F" stroke-width="1.4">
+                            <rect x="38" y="24" width="26" height="19" rx="2"/>
+                            <path d="M35 46 H67"/>
+                            <rect x="236" y="24" width="26" height="19" rx="2"/>
+                            <path d="M233 46 H265"/>
+                            <rect x="38" y="122" width="26" height="19" rx="2"/>
+                            <path d="M35 144 H67"/>
+                            <rect x="236" y="122" width="26" height="19" rx="2"/>
+                            <path d="M233 144 H265"/>
+                        </g>
+                        <circle cx="150" cy="82" r="5" fill="#72533B" stroke="#30251F" stroke-width="1.2"/>
+                    </svg>
+                </div>
+
+                <div class="cover-meta">
+                    <div>
+                        <strong>SMK/MAK KELAS X</strong><br>
+                        FASE E
+                    </div>
+                    <div>
+                        <strong>ELEMEN</strong><br>
+                        MEDIA DAN JARINGAN
+                    </div>
                 </div>
             </div>
 
@@ -1282,39 +1286,41 @@ function page22(number = 22) {
     return `
         ${pageCornerOrnaments()}
         <div class="quiz-page">
-            <div class="quiz-label">09 / EVALUASI PEMBELAJARAN</div>
+            <div class="page-scroll-body quiz-scroll-body">
+                <div class="quiz-label">09 / EVALUASI PEMBELAJARAN</div>
 
-            <div class="quiz-art">
-                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="32" cy="36" r="20" fill="#E8D8B9" stroke="#72533B" stroke-width="1.6"/>
-                    <circle cx="32" cy="36" r="15" stroke="#806344" stroke-width="1" stroke-dasharray="2 2"/>
-                    <path d="M22 44 L44 14 C46 18 46 25 38 35 L24 46 Z" fill="#F2E8D5" stroke="#30251F" stroke-width="1.5"/>
-                    <path d="M20 48 L25 43" stroke="#30251F" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-            </div>
+                <div class="quiz-art">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="36" r="20" fill="#E8D8B9" stroke="#72533B" stroke-width="1.6"/>
+                        <circle cx="32" cy="36" r="15" stroke="#806344" stroke-width="1" stroke-dasharray="2 2"/>
+                        <path d="M22 44 L44 14 C46 18 46 25 38 35 L24 46 Z" fill="#F2E8D5" stroke="#30251F" stroke-width="1.5"/>
+                        <path d="M20 48 L25 43" stroke="#30251F" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </div>
 
-            <h2>
-                SAATNYA <span>MENGUJI</span><br>
-                PEMAHAMANMU!
-            </h2>
+                <h2>
+                    SAATNYA <span>MENGUJI</span><br>
+                    PEMAHAMANMU!
+                </h2>
 
-            <p>
-                Kamu telah menyelesaikan materi Media dan Jaringan
-                Telekomunikasi. Sekarang, kerjakan latihan soal
-                untuk mengukur pemahamanmu.
-            </p>
+                <p>
+                    Kamu telah menyelesaikan materi Media dan Jaringan
+                    Telekomunikasi. Sekarang, kerjakan latihan soal
+                    untuk mengukur pemahamanmu.
+                </p>
 
-            <p>
-                Bacalah setiap pertanyaan dengan teliti dan
-                pilih jawaban yang paling tepat.
-            </p>
+                <p>
+                    Bacalah setiap pertanyaan dengan teliti dan
+                    pilih jawaban yang paling tepat.
+                </p>
 
-            <a href="#" class="quiz-button" id="waygroundButton">
-                MULAI EVALUASI WAYGROUND →
-            </a>
+                <a href="#" class="quiz-button" id="waygroundButton">
+                    MULAI EVALUASI WAYGROUND →
+                </a>
 
-            <div class="quiz-note">
-                Klik tombol di atas untuk membuka latihan evaluasi.
+                <div class="quiz-note">
+                    Klik tombol di atas untuk membuka latihan evaluasi.
+                </div>
             </div>
 
             ${pageFooter(number)}
@@ -1567,19 +1573,32 @@ async function rebuildMasterPages() {
         customResolvedList.push(pageObj);
     }
 
-    masterPages = [...defaultPages];
     const pagesByPosition = new Map();
     customResolvedList.forEach(page => {
         const pages = pagesByPosition.get(page.pageNumber) || [];
         pages.push(page);
         pagesByPosition.set(page.pageNumber, pages);
     });
-    [...pagesByPosition.entries()]
-        .sort(([positionA], [positionB]) => positionA - positionB)
-        .forEach(([position, pages]) => {
-            const insertAt = Math.min(position - 1, masterPages.length);
-            masterPages.splice(insertAt, 0, ...pages);
-        });
+
+    sourceMasterPages = [...defaultPages];
+    await paginateMasterPages();
+
+    const sortedPagesByPosition = [...pagesByPosition.entries()]
+        .sort(([positionA], [positionB]) => positionA - positionB);
+    for (const [position, pages] of sortedPagesByPosition) {
+        const physicalIndex = Math.min(position - 1, masterPages.length);
+        const target = masterPages[physicalIndex];
+        let insertAt = sourceMasterPages.length;
+        if (target) {
+            const sourceId = target.sourcePageId || target.id;
+            const sourceIndex = sourceMasterPages.findIndex(page => page.id === sourceId);
+            if (sourceIndex !== -1) {
+                insertAt = sourceIndex + (target.continuationIndex > 0 ? 1 : 0);
+            }
+        }
+        sourceMasterPages.splice(insertAt, 0, ...pages);
+        await paginateMasterPages();
+    }
 
     // Perbarui counter
     const total = masterPages.length;
@@ -1614,6 +1633,281 @@ function renderPage(number) {
 
     return "";
 }
+
+function getRenderedPageBody(root) {
+    return root.querySelector(".page-scroll-body, .custom-page-scroll");
+}
+
+function splitTextBlock(block, fits) {
+    if (block.tagName !== "P") return null;
+
+    const words = block.textContent.trim().split(/\s+/);
+    if (words.length < 2) return null;
+
+    const pieces = [];
+    let start = 0;
+    while (start < words.length) {
+        let low = start + 1;
+        let high = words.length;
+        let best = start;
+
+        while (low <= high) {
+            const middle = Math.floor((low + high) / 2);
+            const piece = block.cloneNode(false);
+            piece.textContent = words.slice(start, middle).join(" ");
+
+            if (fits([piece])) {
+                best = middle;
+                low = middle + 1;
+            } else {
+                high = middle - 1;
+            }
+        }
+
+        if (best === start) return null;
+        const piece = block.cloneNode(false);
+        piece.textContent = words.slice(start, best).join(" ");
+        pieces.push(piece);
+        start = best;
+    }
+
+    return pieces;
+}
+
+function splitContentBlock(block, fits) {
+    if (block.matches(".content-list, .cards") && block.children.length > 1) {
+        const groups = [];
+        let currentChildren = [];
+
+        const makeGroup = (children) => {
+            const group = block.cloneNode(false);
+            children.forEach(child => group.appendChild(child.cloneNode(true)));
+            return group;
+        };
+
+        [...block.children].forEach(child => {
+            const candidate = makeGroup([...currentChildren, child]);
+            if (fits([candidate])) {
+                currentChildren.push(child);
+                return;
+            }
+
+            if (currentChildren.length) {
+                groups.push(makeGroup(currentChildren));
+                currentChildren = [];
+            }
+
+            const singleChildGroup = makeGroup([child]);
+            if (fits([singleChildGroup])) {
+                currentChildren = [child];
+                return;
+            }
+
+            const textPieces = splitTextBlock(child, pieces =>
+                fits(pieces.map(piece => makeGroup([piece])))
+            );
+            if (textPieces) {
+                textPieces.forEach(piece => groups.push(makeGroup([piece])));
+            } else {
+                groups.push(singleChildGroup);
+            }
+        });
+
+        if (currentChildren.length) groups.push(makeGroup(currentChildren));
+        return groups;
+    }
+
+    return splitTextBlock(block, fits) || [block.cloneNode(true)];
+}
+
+function renderPageSlice(page, number, content, continuationIndex) {
+    const parsed = new DOMParser().parseFromString(page.render(number), "text/html");
+    const body = getRenderedPageBody(parsed);
+    if (!body) return parsed.body.innerHTML;
+
+    const headingNodes = [...body.children].slice(0, 2);
+    body.replaceChildren(
+        ...headingNodes,
+        ...content.map(block => block.cloneNode(true))
+    );
+
+    if (continuationIndex > 0) {
+        const title = body.querySelector(".page-title, .cover-title");
+        if (title) title.textContent = `${title.textContent.trim()} (Lanjutan)`;
+        const kicker = body.querySelector(".page-kicker, .cover-top");
+        if (kicker && kicker.classList.contains("page-kicker")) {
+            kicker.textContent = `${kicker.textContent.trim()} • LANJUTAN`;
+        }
+    }
+
+    return parsed.body.innerHTML;
+}
+
+function paginateSourcePage(page, probePage) {
+    const parsed = new DOMParser().parseFromString(page.render(1), "text/html");
+    const body = getRenderedPageBody(parsed);
+    if (!body || body.children.length <= 2) return [page];
+
+    const headings = [...body.children].slice(0, 2).map(node => node.cloneNode(true));
+    const blocks = [...body.children].slice(2).map(node => node.cloneNode(true));
+    probePage.innerHTML = page.render(1);
+    const probeBody = getRenderedPageBody(probePage);
+    if (!probeBody) return [page];
+
+    const fits = (content, continuationIndex) => {
+        probeBody.replaceChildren(
+            ...headings.map(node => node.cloneNode(true)),
+            ...content.map(block => block.cloneNode(true))
+        );
+
+        if (continuationIndex > 0) {
+            const title = probeBody.querySelector(".page-title, .cover-title");
+            if (title) title.textContent = `${title.textContent.trim()} (Lanjutan)`;
+            const kicker = probeBody.querySelector(".page-kicker, .cover-top");
+            if (kicker && kicker.classList.contains("page-kicker")) {
+                kicker.textContent = `${kicker.textContent.trim()} • LANJUTAN`;
+            }
+        }
+
+        return probeBody.scrollHeight <= probeBody.clientHeight + 1;
+    };
+
+    if (fits(blocks, 0)) return [page];
+
+    const slices = [[]];
+    let currentIndex = 0;
+
+    blocks.forEach(block => {
+        if (fits([...slices[currentIndex], block], currentIndex)) {
+            slices[currentIndex].push(block);
+            return;
+        }
+
+        const pieces = splitContentBlock(block, content =>
+            fits([...slices[currentIndex], ...content], currentIndex) &&
+            fits(content, currentIndex + 1)
+        );
+        pieces.forEach(piece => {
+            if (!fits([...slices[currentIndex], piece], currentIndex)) {
+                slices.push([]);
+                currentIndex += 1;
+            }
+            slices[currentIndex].push(piece);
+        });
+    });
+
+    while (slices.length > 1 && slices[slices.length - 1].length === 0) {
+        slices.pop();
+    }
+
+    if (slices.length === 1) return [page];
+
+    return slices.map((content, index) => ({
+        ...page,
+        id: index === 0 ? page.id : `${page.id}::continuation::${index + 1}`,
+        type: index === 0 ? page.type : "continuation",
+        sourcePageId: page.id,
+        sourceRender: page.render,
+        continuationOf: index === 0 ? null : page.id,
+        continuationIndex: index,
+        render: number => renderPageSlice(page, number, content, index)
+    }));
+}
+
+let paginationResizeTimer = null;
+let lastPaginationSize = "";
+
+async function paginateMasterPages() {
+    if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+    }
+
+    const pageBounds = rightContent.getBoundingClientRect();
+    lastPaginationSize = `${Math.round(pageBounds.width)}x${Math.round(pageBounds.height)}`;
+    const pageWidth = pageBounds.width || 200;
+    const pageHeight = pageBounds.height || 200;
+    const probeBook = document.createElement("div");
+    probeBook.className = "book";
+    probeBook.style.width = `${isMobile ? pageWidth : pageWidth * 2}px`;
+    probeBook.style.height = `${pageHeight}px`;
+    const probeShell = document.createElement("div");
+    probeShell.className = "book-page right-page";
+    const probePage = document.createElement("div");
+    probePage.className = "page-inner";
+    probePage.style.width = "100%";
+    probePage.style.height = "100%";
+
+    const probeHost = document.createElement("div");
+    probeHost.setAttribute("aria-hidden", "true");
+    Object.assign(probeHost.style, {
+        position: "fixed",
+        left: "-10000px",
+        top: "0",
+        visibility: "hidden",
+        pointerEvents: "none",
+        zIndex: "-1"
+    });
+    probeShell.appendChild(probePage);
+    probeBook.appendChild(probeShell);
+    probeHost.appendChild(probeBook);
+    document.body.appendChild(probeHost);
+
+    try {
+        masterPages = sourceMasterPages.flatMap(page =>
+            paginateSourcePage(page, probePage)
+        );
+    } finally {
+        probeHost.remove();
+    }
+}
+
+function schedulePageRepagination() {
+    window.clearTimeout(paginationResizeTimer);
+    paginationResizeTimer = window.setTimeout(async () => {
+        if (!sourceMasterPages.length) return;
+
+        const bounds = rightContent.getBoundingClientRect();
+        const size = `${Math.round(bounds.width)}x${Math.round(bounds.height)}`;
+        if (size === lastPaginationSize) return;
+
+        const activePage = masterPages[getActivePage() - 1];
+        const sourceId = activePage
+            ? activePage.sourcePageId || activePage.id
+            : "default_1";
+        const continuationIndex = activePage ? activePage.continuationIndex || 0 : 0;
+
+        isMobile = mobileQuery.matches;
+        await paginateMasterPages();
+
+        let targetIndex = masterPages.findIndex(page =>
+            (page.sourcePageId || page.id) === sourceId &&
+            (page.continuationIndex || 0) === continuationIndex
+        );
+        if (targetIndex === -1) {
+            targetIndex = masterPages.findIndex(page =>
+                (page.sourcePageId || page.id) === sourceId
+            );
+        }
+
+        const targetPage = Math.max(1, targetIndex + 1);
+        if (isMobile) {
+            mobilePage = targetPage;
+        } else {
+            spreadStart = targetPage === 1
+                ? 0
+                : Math.ceil((targetPage - 1) / 2) * 2;
+        }
+
+        const total = getTotalPages();
+        if (totalPageText) totalPageText.textContent = String(total);
+        const badge = document.getElementById("panelPageBadge");
+        if (badge) badge.textContent = String(total);
+        renderPageListTab();
+        updateDisplay();
+    }, 180);
+}
+
+window.addEventListener("resize", schedulePageRepagination);
 
 // =====================================================
 // PENGATURAN TOMBOL WAYGROUND
@@ -1676,6 +1970,14 @@ function updateDisplay() {
         rightContent.innerHTML = renderPage(rightNumber);
     }
 
+    // Pastikan setiap halaman yang baru dibuka selalu mulai dari posisi atas
+    [leftContent, rightContent].forEach((container) => {
+        if (!container) return;
+        container.scrollTop = 0;
+        const innerScroll = container.querySelector(".page-scroll-body, .custom-page-scroll, .frontispiece-page");
+        if (innerScroll) innerScroll.scrollTop = 0;
+    });
+
     const cornerLeftEl = document.getElementById("cornerCurlLeft");
     const cornerRightEl = document.getElementById("cornerCurlRight");
     if (cornerLeftEl) {
@@ -1708,7 +2010,7 @@ function updateDisplay() {
 
     setupWayground();
 
-    // Pulihkan tanda stabilo, visual pita pembatas buku dongeng, dan ketebalan kertas 3D
+    // Pulihkan tanda stabilo, visual pita pembatas buku dongeng, ketebalan kertas 3D, dan scene audio
     if (typeof restoreHighlightsForVisiblePages === "function") {
         restoreHighlightsForVisiblePages();
     }
@@ -1717,6 +2019,9 @@ function updateDisplay() {
     }
     if (typeof updatePaperThicknessStack === "function") {
         updatePaperThicknessStack();
+    }
+    if (typeof syncAudioScene === "function") {
+        syncAudioScene();
     }
 }
 
@@ -1752,12 +2057,8 @@ function turnPage(direction) {
         (isMobile ? mobilePage === 1 : spreadStart === 0)
     ) return;
 
+    const prevActivePage = getActivePage();
     isAnimating = true;
-
-    // Putar efek suara kertas membalik
-    if (typeof playPageTurnSound === "function") {
-        playPageTurnSound();
-    }
 
     if (isMobile) {
         const current = mobilePage;
@@ -1793,6 +2094,23 @@ function turnPage(direction) {
         }
     }
 
+    const nextActivePage = getActivePage();
+
+    // Suara buku terbuka saat masuk dari sampul ke isi buku, atau suara balik kertas biasa
+    if (prevActivePage === 1 && nextActivePage >= 2) {
+        if (typeof playBookOpenSound === "function") {
+            playBookOpenSound();
+        } else {
+            playPageTurnSound();
+        }
+    } else if (typeof playPageTurnSound === "function") {
+        playPageTurnSound();
+    }
+
+    if (typeof syncAudioScene === "function") {
+        syncAudioScene(1.45);
+    }
+
     setTimeout(() => {
         updateDisplay();
         isAnimating = false;
@@ -1808,8 +2126,12 @@ prevBtn.addEventListener("click", () => turnPage("prev"));
 
 coverBtn.addEventListener("click", () => {
     if (isAnimating) return;
+    const wasReading = getActivePage() > 1;
     mobilePage = 1;
     spreadStart = 0;
+    if (wasReading && typeof playPageTurnSound === "function") {
+        playPageTurnSound();
+    }
     updateDisplay();
 });
 
@@ -1901,18 +2223,15 @@ function setTeacherSessionActive(active) {
 function updateTeacherHeaderButton() {
     const openBtn = document.getElementById("openTeacherPanelBtn");
     const activeDot = document.getElementById("teacherActiveDot");
-    const lockIcon = document.getElementById("panelLockIcon");
 
     if (!openBtn) return;
 
     if (isTeacherSessionActive()) {
         openBtn.classList.add("active-session");
         if (activeDot) activeDot.style.display = "inline-block";
-        if (lockIcon) lockIcon.textContent = "🔓";
     } else {
         openBtn.classList.remove("active-session");
         if (activeDot) activeDot.style.display = "none";
-        if (lockIcon) lockIcon.textContent = "🔒";
     }
 }
 
@@ -2266,7 +2585,7 @@ if (cancelEditBtn) cancelEditBtn.addEventListener("click", clearMaterialForm);
 const saveMaterialBtn = document.getElementById("saveMaterialBtn");
 if (saveMaterialBtn) saveMaterialBtn.addEventListener("click", saveMaterial);
 
-const MAX_BOOK_PAGES = 100;
+const MAX_BOOK_PAGES = 250;
 
 function setPageNumberInput(pageNumber) {
     const input = document.getElementById("pageNumber");
@@ -2494,6 +2813,7 @@ function renderPageListTab() {
     container.innerHTML = "";
 
     masterPages.forEach((page, index) => {
+        if (page.continuationOf) return;
         const pageNum = index + 1;
         const isDefault = page.type !== "custom";
 
@@ -2611,7 +2931,7 @@ function editDefaultPage(page, pageNumber) {
     document.getElementById("pageKicker").value = page.kicker || "MATERI KURIKULUM";
 
     const source = document.createElement("div");
-    source.innerHTML = page.render(pageNumber);
+    source.innerHTML = (page.sourceRender || page.render)(pageNumber);
     const bulletItems = [...source.querySelectorAll(".content-list li")].map(item => {
         const parts = [...item.querySelectorAll("span")];
         return (parts.length > 1 ? parts[parts.length - 1].textContent : item.textContent).trim();
@@ -2775,99 +3095,52 @@ if (resetAllMaterialsBtn) {
 }
 
 // =====================================================
-// EFEK SUARA MEMBALIK KERTAS (WEB AUDIO API REALISTIS)
+// INTEGRASI SISTEM AUDIO PERPUSTAKAAN FANTASI (audio.js)
 // =====================================================
 
-let audioCtx = null;
-let soundEnabled = localStorage.getItem("flipbook_sound_enabled") !== "false";
+function getCurrentAudioScene() {
+    const introOverlay = document.getElementById("introOverlay");
+    const isIntroVisible = Boolean(
+        introOverlay &&
+        introOverlay.style.display !== "none" &&
+        !introOverlay.classList.contains("is-hidden")
+    );
+    if (isIntroVisible || getActivePage() === 1) {
+        return "cover";
+    }
+    return "reading";
+}
 
-function getAudioContext() {
-    if (!audioCtx) {
-        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtxClass) {
-            audioCtx = new AudioCtxClass();
-        }
+function syncAudioScene(fadeSec = 1.35) {
+    if (window.NetbookAudio) {
+        window.NetbookAudio.setScene(getCurrentAudioScene(), { fadeSec });
     }
-    if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-    }
-    return audioCtx;
 }
 
 function playPageTurnSound() {
-    if (!soundEnabled) return;
-    try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-
-        const duration = 0.22;
-        const sampleRate = ctx.sampleRate;
-        const bufferSize = Math.floor(sampleRate * duration);
-        const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
-        const data = buffer.getChannelData(0);
-
-        // Sintesis suara gesekan kertas halus (white noise dengan kurva friction)
-        for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.08));
-        }
-
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        // Bandpass filter untuk suara serat kertas yang natural
-        const filter = ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1600, ctx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(750, ctx.currentTime + duration);
-        filter.Q.setValueAtTime(2.2, ctx.currentTime);
-
-        const gainNode = ctx.createGain();
-        gainNode.gain.setValueAtTime(0.01, ctx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 0.02);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-
-        noise.connect(filter);
-        filter.connect(gainNode);
-        gainNode.connect(ctx.destination);
-
-        noise.start();
-    } catch (e) {
-        // Fallback jika audio dicegah oleh browser
+    if (window.NetbookAudio) {
+        window.NetbookAudio.playPageTurnSound();
     }
 }
 
-function setupSoundUI() {
-    const soundToggleBtn = document.getElementById("soundToggleBtn");
-    const soundIcon = document.getElementById("soundIcon");
+function playBookOpenSound() {
+    if (window.NetbookAudio) {
+        window.NetbookAudio.playBookOpenSound();
+    }
+}
 
-    function updateSoundBtnUI() {
-        if (!soundToggleBtn || !soundIcon) return;
-        if (soundEnabled) {
-            soundIcon.textContent = "🔊";
-            soundToggleBtn.classList.remove("muted");
-            soundToggleBtn.title = "Suara Membalik Kertas: Aktif";
-        } else {
-            soundIcon.textContent = "🔇";
-            soundToggleBtn.classList.add("muted");
-            soundToggleBtn.title = "Suara Membalik Kertas: Bisu";
-        }
+function setupAudioAutostart() {
+    const audioApi = window.NetbookAudio;
+    if (!audioApi) return;
+
+    audioApi.attemptAutoplay(getCurrentAudioScene());
+
+    function unlockOnFirstUserGesture() {
+        audioApi.registerFirstInteraction(getCurrentAudioScene());
     }
 
-    if (soundToggleBtn) {
-        soundToggleBtn.addEventListener("click", () => {
-            soundEnabled = !soundEnabled;
-            localStorage.setItem("flipbook_sound_enabled", soundEnabled ? "true" : "false");
-            updateSoundBtnUI();
-            if (soundEnabled) {
-                playPageTurnSound();
-                showToast("Efek suara lembaran kertas diaktifkan 🔊", "info");
-            } else {
-                showToast("Efek suara lembaran kertas dimatikan 🔇", "info");
-            }
-        });
-    }
-
-    updateSoundBtnUI();
+    document.addEventListener("pointerdown", unlockOnFirstUserGesture, { once: true, capture: true });
+    document.addEventListener("keydown", unlockOnFirstUserGesture, { once: true, capture: true });
 }
 
 // =====================================================
@@ -3173,6 +3446,9 @@ function setupIntroExperience() {
         sessionStorage.setItem("netbook_intro_seen", "true");
         introOverlay.classList.add("is-hidden");
         mainApp.classList.remove("waiting-intro");
+        if (typeof syncAudioScene === "function") {
+            syncAudioScene(1.2);
+        }
         setTimeout(() => {
             if (introOverlay.classList.contains("is-hidden")) {
                 introOverlay.style.display = "none";
@@ -3185,8 +3461,11 @@ function setupIntroExperience() {
         if (isIntroTransitioning) return;
         isIntroTransitioning = true;
 
-        if (typeof playPageTurnSound === "function") {
-            playPageTurnSound();
+        if (window.NetbookAudio) {
+            window.NetbookAudio.registerFirstInteraction("cover");
+        }
+        if (typeof playBookOpenSound === "function") {
+            playBookOpenSound();
         }
         if (introBook) introBook.classList.add("is-opening");
         if (introLightBloom) introLightBloom.classList.add("active");
@@ -3210,6 +3489,9 @@ function setupIntroExperience() {
         introOverlay.style.display = "flex";
         requestAnimationFrame(() => {
             introOverlay.classList.remove("is-hidden");
+            if (typeof syncAudioScene === "function") {
+                syncAudioScene(1.3);
+            }
         });
         mainApp.classList.add("waiting-intro");
     }
@@ -3521,7 +3803,7 @@ async function initializeFlipbook() {
 
     setupDustParticles();
     setupIntroExperience();
-    setupSoundUI();
+    setupAudioAutostart();
     setupBookmarkUI();
     setupStabiloUI();
     setupCornerCurls();
