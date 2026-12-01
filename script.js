@@ -2855,7 +2855,7 @@ function renderPageListTab() {
                 <button type="button" class="item-btn btn-view" title="Buka halaman ini di buku" data-action="view" data-page="${pageNum}">
                     📖 Buka
                 </button>
-                <button type="button" class="item-btn" title="${isDefault ? "Edit halaman kurikulum ini" : "Edit materi ini"}" data-action="edit" data-id="${page.id}">
+                <button type="button" class="item-btn" title="${isDefault ? "Edit halaman kurikulum ini" : "Edit materi ini"}" data-action="edit" data-page="${pageNum}" data-id="${page.id}">
                     ✏️ Edit
                 </button>
                 ${!isDefault ? `
