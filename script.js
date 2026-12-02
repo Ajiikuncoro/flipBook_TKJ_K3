@@ -3532,6 +3532,8 @@ function setupIntroExperience() {
 let activeStabiloColor = "yellow";
 let isStabiloModeActive = false;
 let currentSelectedPage = null;
+let currentSelectedRange = null;
+let currentSelectedHighlightId = null;
 
 function getAllHighlights() {
     try {
@@ -3547,16 +3549,44 @@ function getPageHighlights(pageNum) {
     return all.filter(h => h.page === pageNum);
 }
 
-function saveHighlight(pageNum, text, color) {
+function getContentContainerForRange(range) {
+    const node = range.commonAncestorContainer;
+    if (leftContent && leftContent.contains(node)) return leftContent;
+    if (rightContent && rightContent.contains(node)) return rightContent;
+    return null;
+}
+
+function getRangeTextOffsets(container, range) {
+    if (!container.contains(range.startContainer) || !container.contains(range.endContainer)) return null;
+
+    const startRange = document.createRange();
+    startRange.selectNodeContents(container);
+    startRange.setEnd(range.startContainer, range.startOffset);
+
+    const endRange = document.createRange();
+    endRange.selectNodeContents(container);
+    endRange.setEnd(range.endContainer, range.endOffset);
+
+    return {
+        startOffset: startRange.toString().length,
+        endOffset: endRange.toString().length
+    };
+}
+
+function saveHighlight(pageNum, text, color, range) {
     if (!text || text.trim().length < 2) return null;
     const list = getAllHighlights();
     const id = "hl_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
-    list.push({
+    const highlight = {
         id: id,
         page: pageNum,
         text: text.trim(),
         color: color || "yellow"
-    });
+    };
+    const container = range && getContentContainerForRange(range);
+    const offsets = container && getRangeTextOffsets(container, range);
+    if (offsets) Object.assign(highlight, offsets);
+    list.push(highlight);
     localStorage.setItem("flipbook_highlights", JSON.stringify(list));
     return id;
 }
@@ -3565,16 +3595,85 @@ function removeHighlight(id) {
     const list = getAllHighlights();
     const updated = list.filter(h => h.id !== id);
     localStorage.setItem("flipbook_highlights", JSON.stringify(updated));
-    restoreHighlightsForVisiblePages();
+    document.querySelectorAll("mark.book-highlight").forEach(mark => {
+        if (mark.dataset.hlId === id) {
+            unwrapHighlightMark(mark);
+        }
+    });
     showToast("Stabilo dihapus.", "info");
 }
 
-function clearHighlightsForPage(pageNum) {
-    const list = getAllHighlights();
-    const updated = list.filter(h => h.page !== pageNum);
-    localStorage.setItem("flipbook_highlights", JSON.stringify(updated));
-    restoreHighlightsForVisiblePages();
-    showToast(`Semua stabilo di Halaman ${pageNum} telah dibersihkan.`, "info");
+function unwrapHighlightMark(mark) {
+    const parent = mark.parentNode;
+    if (!parent) return;
+    while (mark.firstChild) {
+        parent.insertBefore(mark.firstChild, mark);
+    }
+    parent.removeChild(mark);
+}
+
+function getHighlightMarkForRange(range) {
+    const getMark = (node) => {
+        const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+        return element ? element.closest("mark.book-highlight") : null;
+    };
+
+    const startMark = getMark(range.startContainer);
+    const endMark = getMark(range.endContainer);
+    return startMark && endMark && startMark.dataset.hlId === endMark.dataset.hlId ? startMark : null;
+}
+
+function handleHighlightClick(event, id) {
+    event.stopPropagation();
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed) return;
+    if (confirm("Hapus tanda stabilo ini?")) {
+        removeHighlight(id);
+    }
+}
+
+function applyHighlightToRange(range, color, id) {
+    if (!range || range.collapsed) return;
+
+    const root = range.commonAncestorContainer;
+    const walker = document.createTreeWalker(
+        root,
+        NodeFilter.SHOW_TEXT,
+        null,
+        false
+    );
+    const textNodes = root.nodeType === Node.TEXT_NODE ? [root] : [];
+    while (walker.nextNode()) {
+        textNodes.push(walker.currentNode);
+    }
+
+    textNodes.forEach(node => {
+        if (!range.intersectsNode(node) || (node.parentElement && node.parentElement.closest("mark.book-highlight"))) {
+            return;
+        }
+
+        const start = range.startContainer === node ? range.startOffset : 0;
+        const end = range.endContainer === node ? range.endOffset : node.nodeValue.length;
+        if (end <= start) return;
+
+        const text = node.nodeValue;
+        const parent = node.parentNode;
+        if (!parent) return;
+
+        const mark = document.createElement("mark");
+        mark.className = `book-highlight hl-${color}`;
+        mark.dataset.hlId = id;
+        mark.title = "Klik untuk menghapus stabilo ini";
+        mark.textContent = text.substring(start, end);
+        mark.addEventListener("click", (e) => {
+            handleHighlightClick(e, id);
+        });
+
+        if (start > 0) parent.insertBefore(document.createTextNode(text.substring(0, start)), node);
+        parent.insertBefore(mark, node);
+        if (end < text.length) parent.insertBefore(document.createTextNode(text.substring(end)), node);
+        parent.removeChild(node);
+    });
 }
 
 function highlightTextInNode(rootNode, searchText, color, id) {
@@ -3612,10 +3711,7 @@ function highlightTextInNode(rootNode, searchText, color, id) {
         mark.title = "Klik untuk menghapus stabilo ini";
 
         mark.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (confirm("Hapus tanda stabilo ini?")) {
-                removeHighlight(id);
-            }
+            handleHighlightClick(e, id);
         });
 
         const parent = node.parentNode;
@@ -3633,10 +3729,60 @@ function unwrapHighlightsInContainer(container) {
     const marks = container.querySelectorAll("mark.book-highlight");
     if (!marks.length) return;
     marks.forEach(mark => {
-        const textNode = document.createTextNode(mark.textContent);
-        mark.parentNode.replaceChild(textNode, mark);
+        unwrapHighlightMark(mark);
     });
     container.normalize();
+}
+
+function getRangeForTextOffsets(container, startOffset, endOffset) {
+    if (!Number.isInteger(startOffset) || !Number.isInteger(endOffset) || startOffset < 0 || endOffset <= startOffset) {
+        return null;
+    }
+
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    let totalLength = 0;
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        nodes.push({ node, start: totalLength, end: totalLength + node.nodeValue.length });
+        totalLength += node.nodeValue.length;
+    }
+    if (endOffset > totalLength) return null;
+
+    const findBoundary = (offset, isStart) => {
+        for (let index = 0; index < nodes.length; index += 1) {
+            const entry = nodes[index];
+            const isLast = index === nodes.length - 1;
+            if (offset >= entry.start && (offset < entry.end || (isLast && offset === entry.end))) {
+                return { node: entry.node, offset: offset - entry.start };
+            }
+            if (!isStart && offset === entry.end) {
+                return { node: entry.node, offset: entry.node.nodeValue.length };
+            }
+        }
+        return null;
+    };
+
+    const start = findBoundary(startOffset, true);
+    const end = findBoundary(endOffset, false);
+    if (!start || !end) return null;
+
+    const range = document.createRange();
+    range.setStart(start.node, start.offset);
+    range.setEnd(end.node, end.offset);
+    return range;
+}
+
+function findRangeForHighlightText(container, searchText) {
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+    let fullText = "";
+    while (walker.nextNode()) {
+        fullText += walker.currentNode.nodeValue;
+    }
+
+    const startOffset = fullText.indexOf(searchText);
+    if (startOffset === -1) return null;
+    return getRangeForTextOffsets(container, startOffset, startOffset + searchText.length);
 }
 
 function applyHighlightsToContainer(container, pageNum) {
@@ -3646,7 +3792,13 @@ function applyHighlightsToContainer(container, pageNum) {
     if (!pageHighlights || pageHighlights.length === 0) return;
 
     pageHighlights.forEach(hl => {
-        highlightTextInNode(container, hl.text, hl.color, hl.id);
+        const range = getRangeForTextOffsets(container, hl.startOffset, hl.endOffset)
+            || findRangeForHighlightText(container, hl.text);
+        if (range) {
+            applyHighlightToRange(range, hl.color, hl.id);
+        } else {
+            highlightTextInNode(container, hl.text, hl.color, hl.id);
+        }
     });
 }
 
@@ -3668,6 +3820,7 @@ function setupStabiloUI() {
     const stabiloToggleBtn = document.getElementById("stabiloToggleBtn");
     const stabiloPalette = document.getElementById("stabiloPalette");
     const stabiloPopover = document.getElementById("stabiloPopover");
+    const popoverDeleteBtn = document.getElementById("popoverDeleteBtn");
     const clearBtn = document.getElementById("clearPageHighlightsBtn");
     const bookEl = document.getElementById("book");
 
@@ -3703,22 +3856,40 @@ function setupStabiloUI() {
 
     if (clearBtn) {
         clearBtn.addEventListener("click", () => {
-            const page = getActivePage();
-            clearHighlightsForPage(page);
-            if (!isMobile && spreadStart > 0 && spreadStart !== page) {
-                clearHighlightsForPage(spreadStart);
+            const id = currentSelectedHighlightId;
+            if (!id) {
+                showToast("Pilih stabilo yang ingin dihapus terlebih dahulu.", "info");
+                return;
             }
+
+            currentSelectedRange = null;
+            currentSelectedPage = null;
+            currentSelectedHighlightId = null;
+            if (stabiloPopover) stabiloPopover.style.display = "none";
+            const selection = window.getSelection();
+            if (selection) selection.removeAllRanges();
+            removeHighlight(id);
         });
     }
 
     // Seleksi teks pada halaman buku
     document.addEventListener("mouseup", (e) => {
         if (stabiloPopover && stabiloPopover.contains(e.target)) return;
+        if (clearBtn && clearBtn.contains(e.target)) return;
         if (e.target.closest(".corner-curl-hotspot, .ribbon-bookmark")) return;
 
-        setTimeout(() => {
+        requestAnimationFrame(() => {
             const sel = window.getSelection();
             if (!sel || sel.isCollapsed || !sel.rangeCount) {
+                currentSelectedRange = null;
+                currentSelectedPage = null;
+                currentSelectedHighlightId = null;
+                if (popoverDeleteBtn) popoverDeleteBtn.style.display = "none";
+                if (stabiloPopover) {
+                    stabiloPopover.querySelectorAll(".hl-pop-btn[data-color]").forEach(btn => {
+                        btn.style.display = "";
+                    });
+                }
                 if (stabiloPopover && !stabiloPopover.contains(e.target)) {
                     stabiloPopover.style.display = "none";
                 }
@@ -3729,11 +3900,33 @@ function setupStabiloUI() {
             const text = sel.toString().trim();
 
             if (!bookEl || !bookEl.contains(range.commonAncestorContainer)) {
+                currentSelectedRange = null;
+                currentSelectedPage = null;
+                currentSelectedHighlightId = null;
                 if (stabiloPopover) stabiloPopover.style.display = "none";
+                if (popoverDeleteBtn) popoverDeleteBtn.style.display = "none";
                 return;
             }
 
-            if (text.length < 2) return;
+            if (text.length < 2) {
+                currentSelectedRange = null;
+                currentSelectedPage = null;
+                currentSelectedHighlightId = null;
+                if (stabiloPopover) stabiloPopover.style.display = "none";
+                if (popoverDeleteBtn) popoverDeleteBtn.style.display = "none";
+                return;
+            }
+            currentSelectedRange = range.cloneRange();
+            const selectedHighlight = getHighlightMarkForRange(range);
+            currentSelectedHighlightId = selectedHighlight ? selectedHighlight.dataset.hlId : null;
+            if (popoverDeleteBtn) {
+                popoverDeleteBtn.style.display = currentSelectedHighlightId ? "grid" : "none";
+            }
+            if (stabiloPopover) {
+                stabiloPopover.querySelectorAll(".hl-pop-btn[data-color]").forEach(btn => {
+                    btn.style.display = currentSelectedHighlightId ? "none" : "";
+                });
+            }
 
             let targetPage = getActivePage();
             const leftPageEl = document.querySelector(".left-page");
@@ -3746,8 +3939,17 @@ function setupStabiloUI() {
             currentSelectedPage = targetPage;
 
             if (isStabiloModeActive) {
-                saveHighlight(targetPage, text, activeStabiloColor);
-                restoreHighlightsForVisiblePages();
+                if (selectedHighlight) {
+                    showToast("Stabilo ini sudah ada. Gunakan Hapus Stabilo untuk menghapusnya.", "info");
+                    return;
+                }
+
+                const id = saveHighlight(targetPage, text, activeStabiloColor, currentSelectedRange);
+                if (id) {
+                    applyHighlightToRange(currentSelectedRange, activeStabiloColor, id);
+                    currentSelectedHighlightId = id;
+                }
+                currentSelectedRange = null;
                 sel.removeAllRanges();
                 if (stabiloPopover) stabiloPopover.style.display = "none";
                 showToast(`Teks berhasil distabilo (${activeStabiloColor})! 🖍️`, "success");
@@ -3762,24 +3964,39 @@ function setupStabiloUI() {
                 stabiloPopover.style.top = `${topY}px`;
                 stabiloPopover.style.display = "flex";
             }
-        }, 30);
+        });
     });
 
     if (stabiloPopover) {
-        stabiloPopover.querySelectorAll(".hl-pop-btn:not(.hl-remove)").forEach(btn => {
+        stabiloPopover.querySelectorAll(".hl-pop-btn[data-color]").forEach(btn => {
             btn.addEventListener("click", () => {
                 const color = btn.getAttribute("data-color");
-                const sel = window.getSelection();
-                const text = sel ? sel.toString().trim() : "";
+                const text = currentSelectedRange ? currentSelectedRange.toString().trim() : "";
                 if (text && currentSelectedPage) {
-                    saveHighlight(currentSelectedPage, text, color);
-                    restoreHighlightsForVisiblePages();
-                    sel.removeAllRanges();
+                    const id = saveHighlight(currentSelectedPage, text, color, currentSelectedRange);
+                    if (id) applyHighlightToRange(currentSelectedRange, color, id);
+                    currentSelectedRange = null;
+                    currentSelectedHighlightId = null;
+                    const sel = window.getSelection();
+                    if (sel) sel.removeAllRanges();
                     showToast(`Teks distabilo (${color})! 🖍️`, "success");
                 }
                 stabiloPopover.style.display = "none";
             });
         });
+
+        if (popoverDeleteBtn) {
+            popoverDeleteBtn.addEventListener("click", () => {
+                const id = currentSelectedHighlightId;
+                currentSelectedRange = null;
+                currentSelectedPage = null;
+                currentSelectedHighlightId = null;
+                stabiloPopover.style.display = "none";
+                const sel = window.getSelection();
+                if (sel) sel.removeAllRanges();
+                if (id) removeHighlight(id);
+            });
+        }
 
         const popoverRemoveBtn = document.getElementById("popoverRemoveBtn");
         if (popoverRemoveBtn) {
@@ -3787,6 +4004,9 @@ function setupStabiloUI() {
                 stabiloPopover.style.display = "none";
                 const sel = window.getSelection();
                 if (sel) sel.removeAllRanges();
+                currentSelectedRange = null;
+                currentSelectedPage = null;
+                currentSelectedHighlightId = null;
             });
         }
     }

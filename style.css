@@ -2153,6 +2153,12 @@ mark.book-highlight:hover {
     transform: scale(1.2);
 }
 
+.hl-pop-btn.hl-delete {
+    background: #6B2824;
+    color: var(--ivory);
+    font-size: 11px;
+}
+
 .hl-pop-btn.hl-remove {
     background: #542220;
     color: var(--ivory);
