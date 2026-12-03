@@ -5,7 +5,7 @@
 // =====================================================
 
 // LINK EVALUASI WAYGROUND RESMI
-const waygroundURL = "https://wayground.com/join?gc=28094283";
+const waygroundURL = "https://wayground.com/join?gc=28094283&source=liveDashboard";
 const ANIMATION_DURATION = 850;
 
 // Elemen HTML Flipbook Utama
