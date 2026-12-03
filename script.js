@@ -1918,7 +1918,7 @@ function setupWayground() {
     if (!waygroundButton) return;
 
     const validLink =
-        waygroundURL !== "https://wayground.com/join?gc=28094283" &&
+        waygroundURL !== "https://wayground.com" &&
         /^https?:\/\/(www\.)?(wayground\.com|quizizz\.com)\//i.test(waygroundURL);
 
     if (validLink) {
