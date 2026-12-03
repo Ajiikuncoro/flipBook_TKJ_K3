@@ -1918,7 +1918,7 @@ function setupWayground() {
     if (!waygroundButton) return;
 
     const validLink =
-        waygroundURL !== "MASUKKAN_LINK_WAYGROUND_DI_SINI" &&
+        waygroundURL !== "https://wayground.com/join?gc=28094283" &&
         /^https?:\/\/(www\.)?(wayground\.com|quizizz\.com)\//i.test(waygroundURL);
 
     if (validLink) {
